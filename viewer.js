@@ -325,6 +325,35 @@
       }
     }
 
+    // 3D Routed Wiring Harness (ThingBot Mèo -> 4 TT motors, 2 servos, PS2 receiver, switch & 2x18650 battery)
+    let wireGroup = null;
+    if (isBaseRobot && !isAssembly) {
+      wireGroup = new THREE.Group();
+      const addWire = (pts, colorHex, r = 1.6) => {
+        const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+        const m = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 20, r, 6, false),
+          new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.45 })
+        );
+        wireGroup.add(m);
+      };
+      // Power: Battery (70,94,60) -> Switch (-87,115,58) -> ThingBot (-8,94,58)
+      addWire([[56,94,62],[20,116,56],[-45,118,56],[-82,115,58]], 0xdc2626, 2.2); // +7.4V red
+      addWire([[-82,112,56],[-55,108,55],[-26,98,58]], 0xdc2626, 2.2);            // switched +7.4V
+      addWire([[56,88,60],[36,86,54],[12,92,58]], 0x111827, 2.2);                 // GND black
+      // PS2 6-pin ribbon: ThingBot -> Receiver (-77,90,56)
+      addWire([[-34,90,58],[-48,90,56],[-64,90,56]], 0x2563eb, 2.0);
+      // M1..M4 motor cables routed along deck edges down to 4 TT motors
+      addWire([[-24,84,54],[-92,76,52],[-104,-55,46],[-104,-64,34]], 0xef4444, 1.5); // M1 FL
+      addWire([[ 18,84,54],[ 92,76,52],[ 104,-55,46],[ 104,-64,34]], 0xef4444, 1.5); // M2 FR
+      addWire([[-24,96,54],[-96,90,52],[-104, 62,46],[-104, 62,34]], 0xf97316, 1.5); // M3 BL
+      addWire([[ 18,96,54],[ 96,90,52],[ 104, 62,46],[ 104, 62,34]], 0xf97316, 1.5); // M4 BR
+      // S1 (MG996R roller servo right) & S2 (SG90 gate servo left) routed neatly along outer tray walls
+      addWire([[ 24,78,56],[ 88,66,54],[ 88,-40,56],[ 92,-125,68]], 0xeab308, 1.5);  // S1 yellow
+      addWire([[-30,78,56],[-88,66,54],[-88,-50,56],[-92,-146,84]], 0xeab308, 1.5);  // S2 yellow
+      root.add(wireGroup);
+    }
+
     let spinDir = 0;
     let explodeVal = 0;
     let xrayOn = false;
@@ -602,6 +631,12 @@
         b.textContent = xrayOn ? 'Tắt mặt cắt X-Ray' : 'Mặt cắt xem dốc';
         b.classList.toggle('active', xrayOn);
         applyVisuals();
+      }
+      if (a === 'wires' && wireGroup) {
+        wireGroup.visible = !wireGroup.visible;
+        b.textContent = wireGroup.visible ? 'Ẩn dây điện 3D' : 'Hiện dây điện 3D';
+        b.classList.toggle('active', wireGroup.visible);
+        need = true;
       }
       if (a === 'spin') {
         demoActive = false;

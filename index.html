@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Robot base FAnRoC 2026–2027 — Bản 3D, Lắp ráp & File cắt Formex</title>
+<title>Robot base FAnRoC 2026–2027 — Hộc hở nóc, Dốc 2 chiều, Video &amp; CAD</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23266d32'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='white'>🤖</text></svg>">
-<meta name="description" content="Robot base mùa FAnRoC 2026–2027: khung Formex 5mm & 3mm đầy đủ, 4 bánh mecanum, roller dây thun, cửa giữ bóng servo, hướng dẫn lắp ráp 3D 10 bước, file cắt CNC Formex, STL in 3D, code PS2 và sân 3D.">
+<meta name="description" content="Robot base FAnRoC 2026–2027 bản tối ưu: gầm thoáng 18 mm, hộc chứa bóng hở nóc cho Human Player thò tay lấy/đổi bóng, roller đặt trên kết hợp dốc trượt 2 chiều, video lắp ráp MP4, tutorial lắp ra vô 8 bước và tải CAD đầy đủ (OBJ, STL, DXF, SVG).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -15,7 +15,7 @@
   --ink:light-dark(#14181a,#eef2ee);
   --mute:light-dark(#4d5753,#a9b4ad);
   --field:#266d32;
-  --field-dark:#1c5226;
+  --field-dark:#1b4f24;
   --field2:light-dark(#eef6ed,#152219);
   --acc:#ff6a2b;
   --acc-hover:#e6581b;
@@ -32,13 +32,13 @@
 html{scroll-padding-top:68px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.12;margin:0}
-h1{font-size:clamp(30px,4.6vw,50px)}
-h2{font-size:clamp(24px,3.2vw,36px)}
+h1{font-size:clamp(30px,4.6vw,48px)}
+h2{font-size:clamp(24px,3.1vw,35px)}
 h3{font-size:19px}
-p{margin:.6em 0;max-width:72ch}
+p{margin:.6em 0;max-width:74ch}
 a{color:inherit}
 
-.band{padding-block:clamp(28px,4vw,58px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .wrap{max-width:1260px;margin:0 auto}
 
 header.band{background:linear-gradient(135deg,var(--field),var(--field-dark));color:#fff;padding-bottom:26px}
@@ -47,7 +47,7 @@ header .top-row{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-start
 .theme-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:8px 14px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:40px}
 .theme-btn:hover{background:rgba(255,255,255,.26)}
 .figs{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:16px}
-.figs div b{display:block;font:700 28px "Space Grotesk",sans-serif;color:#fff}
+.figs div b{display:block;font:700 27px "Space Grotesk",sans-serif;color:#fff}
 .figs div span{font-size:13.5px;color:#cde8ca}
 
 nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
@@ -55,11 +55,11 @@ nav .scroll{display:flex;gap:6px;padding:8px max(4vw,16px);overflow-x:auto;max-w
 nav a{flex:none;text-decoration:none;font-weight:600;font-size:14.5px;padding:9px 14px;border-radius:999px;min-height:40px;display:flex;align-items:center;transition:background .15s}
 nav a:hover,nav a:focus-visible{background:var(--field2);outline:none}
 
-.lead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 36px;align-items:start}
-@media(max-width:800px){.lead{grid-template-columns:minmax(0,1fr)}}
+.lead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px 36px;align-items:start}
+@media(max-width:820px){.lead{grid-template-columns:minmax(0,1fr)}}
 .alt{background:var(--field2)}
 ul.facts{margin:.4em 0;padding-left:1.15em}
-ul.facts li{margin:.3em 0}
+ul.facts li{margin:.32em 0}
 .acc{color:var(--acc);font-weight:600}
 .note{font-size:14px;color:var(--mute)}
 
@@ -68,13 +68,14 @@ ul.facts li{margin:.3em 0}
 .viewer canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .viewer canvas:active{cursor:grabbing}
 .vmsg{position:absolute;inset:0;margin:0;display:grid;place-items:center;color:var(--mute);pointer-events:none;font-weight:500}
-.vtop{position:absolute;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;pointer-events:none}
+.vtop{position:absolute;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;justify-content:space-between;pointer-events:none}
 .vtop > *{pointer-events:auto}
 .filter-row{display:flex;flex-wrap:wrap;gap:6px}
 .vbar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .part-badge{background:light-dark(#ffffffeb,#111a14eb);border:1px solid var(--acc);border-radius:12px;padding:8px 14px;box-shadow:0 6px 20px rgba(0,0,0,.14);max-width:340px}
 .part-badge strong{display:block;font-size:14.5px;color:var(--ink)}
 .part-badge span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.demo-status{position:absolute;left:12px;bottom:64px;background:rgba(16,24,18,.88);color:#fff;border:1px solid var(--acc);border-radius:10px;padding:7px 14px;font-size:13.5px;font-weight:600;max-width:min(680px,calc(100% - 24px));pointer-events:none}
 
 button,.btn{font:600 14px Inter,sans-serif;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--acc);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;transition:transform .08s,background .15s}
 button:hover,.btn:hover{background:var(--acc-hover)}
@@ -87,14 +88,27 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
 .sl{display:flex;align-items:center;gap:8px;background:light-dark(#ffffffdf,#101913df);border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:40px;font-weight:600;font-size:13.5px}
 .sl input{width:110px;accent-color:var(--acc)}
 
-/* Assembly 10-step layout */
-.asm-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.95fr);gap:18px;margin-top:16px;align-items:start}
+/* Ramp Diagram card */
+.ramp-card{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px 28px;align-items:center}
+@media(max-width:860px){.ramp-card{grid-template-columns:minmax(0,1fr)}}
+.ramp-svg{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.ramp-svg svg{width:100%;height:auto;display:block}
+
+/* Video section */
+.video-wrap{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.video-wrap video{width:100%;max-width:1060px;margin:0 auto;display:block;border-radius:12px;background:#0e1410;aspect-ratio:16/9}
+
+/* LEGO Assembly 8-step layout */
+.asm-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,.95fr);gap:18px;margin-top:16px;align-items:start}
 @media(max-width:960px){.asm-grid{grid-template-columns:minmax(0,1fr)}}
-.asm-viewer{margin-top:0;height:600px;min-height:420px}
-.asm-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;max-height:600px}
-.asm-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:12px}
-.asm-step-title{font-family:"Space Grotesk",sans-serif;font-size:18px;font-weight:700;color:var(--ink)}
-.asm-step-desc{font-size:14.5px;color:var(--mute);margin:0}
+.asm-viewer{margin-top:0;height:620px;min-height:430px}
+.asm-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:11px;max-height:620px}
+.asm-head{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.lego-badge{flex:none;width:48px;height:48px;border-radius:50%;background:var(--acc);color:#fff;font:700 22px "Space Grotesk",sans-serif;display:grid;place-items:center}
+.asm-step-title{font-family:"Space Grotesk",sans-serif;font-size:17.5px;font-weight:700;color:var(--ink)}
+.asm-step-desc{font-size:14.2px;color:var(--mute);margin:0}
+.tip-box{border-left:4px solid var(--acc);background:light-dark(#fff8f3,#1e1a16);padding:8px 12px;border-radius:0 10px 10px 0;font-size:13.5px}
+.tools-line{font-size:13px;color:var(--mute)}
 .asm-parts-added{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;color:#fff}
 .chip.formex5{background:var(--chip-f5)}
@@ -102,7 +116,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
 .chip.print3d{background:var(--chip-3d)}
 .chip.elec{background:var(--chip-el)}
 .step-list{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
-.step-item{text-align:left;width:100%;min-height:0;padding:10px 12px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);display:flex;align-items:center;gap:10px;font-weight:500;font-size:13.5px;justify-content:flex-start}
+.step-item{text-align:left;width:100%;min-height:0;padding:9px 12px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);display:flex;align-items:center;gap:10px;font-weight:500;font-size:13.5px;justify-content:flex-start}
 .step-item:hover{background:var(--field2)}
 .step-item.active{background:var(--field);color:#fff;border-color:var(--field);font-weight:600}
 .step-num{flex:none;width:24px;height:24px;border-radius:999px;background:var(--field2);color:var(--ink);display:grid;place-items:center;font-size:12px;font-weight:700}
@@ -113,6 +127,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
 .sheet-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .sheet-preview{background:#ffffff;border:1px solid var(--line);border-radius:12px;padding:12px;overflow:hidden}
 .sheet-preview svg,.sheet-preview img{width:100%;height:auto;display:block}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px}
 .part-mini-table{width:100%;border-collapse:collapse;font-size:13.5px}
 .part-mini-table th,.part-mini-table td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
 .wiring-box{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
@@ -136,38 +151,39 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
   <div class="top-row">
     <div>
       <h1>Robot base FAnRoC 2026–2027</h1>
-      <p>Thiết kế robot base hoàn chỉnh cho các trường: khung <strong>Formex 5 mm &amp; 3 mm</strong> đầy đủ (kèm ốp chắn hông, cản sau, nắp che mạch), 4 bánh mecanum chạy ngang, roller dây thun gom bóng vào gầm, cửa servo SG90 giữ bóng, bản lắp ráp 3D 10 bước, file cắt CNC, file in 3D STL và code tay PS2.</p>
+      <p>Bản tối ưu gọn nhẹ cho các trường: <strong>gầm thoáng 18 mm</strong> không cạ sân, <strong>hộc chứa bóng Formex hở nóc</strong> để Human Player thò tay lấy/đổi bóng trực tiếp, <strong>roller dây thun đặt trên</strong> kết hợp <strong>dốc trượt 2 chiều</strong> thu vào &amp; nhả ra mượt, kèm video lắp ráp, tutorial lắp ra vô 8 bước và trọn bộ file CAD (OBJ, STL, DXF, SVG).</p>
     </div>
     <button type="button" class="theme-btn" id="themeBtn">🌗 Giao diện</button>
   </div>
   <div class="figs">
-    <div><b>285 × 298 × 122</b><span>mm, vừa khít hộp 300×300×500</span></div>
-    <div><b>14 chi tiết</b><span>Formex 5mm (4) &amp; 3mm (10)</span></div>
-    <div><b>10 bước</b><span>bản lắp ráp 3D tương tác</span></div>
-    <div><b>5 file STL</b><span>in 3D sẵn sàng tải về</span></div>
+    <div><b>18 mm</b><span>gầm thoáng sạch, không cạ thảm</span></div>
+    <div><b>Hở nóc</b><span>158×167 mm cho Human thò tay đổi bóng</span></div>
+    <div><b>Dốc 6°</b><span>thu bóng vào &amp; tự trượt ra khi nhả</span></div>
+    <div><b>CAD + Video</b><span>OBJ, STL, DXF, SVG &amp; MP4 lắp ráp</span></div>
   </div>
 </div></header>
 
 <nav aria-label="Điều hướng"><div class="scroll">
-  <a href="#robot">Robot 3D</a>
-  <a href="#lap">Bản lắp ráp 3D</a>
-  <a href="#formex">Bản cắt Formex &amp; Dây</a>
+  <a href="#robot">Robot 3D &amp; Dốc</a>
+  <a href="#video">Video lắp ráp</a>
+  <a href="#lap">Tutorial lắp ra vô</a>
+  <a href="#formex">File cắt Formex &amp; Dây</a>
   <a href="#choi">Cách chơi &amp; PS2</a>
   <a href="#san">Sân 3D</a>
-  <a href="#file">Tải file &amp; Vật tư</a>
+  <a href="#file">Tải CAD &amp; Vật tư</a>
 </div></nav>
 
 <section class="band" id="robot"><div class="wrap">
   <div class="lead">
     <div>
-      <h2>Bản 3D robot base (đã bổ sung ốp Formex 3 mm)</h2>
-      <p>Roller dây thun ở mũi quay vào kéo bóng qua dốc nhỏ vào hộp Formex 3 mm dưới sàn (sàn hộp dốc 3° về phía mũi). Bản nâng cấp bổ sung thêm <strong>2 tấm chắn hông</strong> chống kẹt bóng vào motor, <strong>cản sau / bảng số đội</strong> và <strong>nắp Formex bảo vệ mạch &amp; pin</strong> (có cửa sổ quan sát hộp bóng).</p>
+      <h2>Bản 3D tối ưu: Gầm thoáng 18 mm, hộc hở nóc, roller trên &amp; dốc trượt 2 chiều</h2>
+      <p>Đã bỏ toàn bộ hộp gầm sát đất và phần nắp thừa bên trên. 4 motor TT &amp; bánh Mecanum nằm gọn dưới sàn Formex 5 mm (gầm thoáng 18 mm), mạch điện &amp; pin dồn gọn ra phía sau. Phía giữa là <strong>hộc bóng hở nóc dốc 6°</strong> nối liền <strong>dốc trượt 2 chiều</strong> ở mũi — bóng leo dốc vào hộc khi gom, Human thò tay lấy/đổi bóng từ trên xuống cực nhanh, và khi mở cửa thì bóng tự trượt dốc ra sạch.</p>
     </div>
     <div>
       <ul class="facts">
-        <li><span class="acc">Kích thước xuất phát (cửa dựng):</span> 284,8 × 298 × 122 mm — đạt chuẩn hộp 300 × 300 × 500 mm.</li>
-        <li><span class="acc">Hộp chứa bóng Formex 3 mm:</span> 162 × 205 mm, chứa ~15 bóng một lớp, thả nút là cửa SG90 tự hạ giữ bóng.</li>
-        <li><span class="acc">Tương tác 3D:</span> Bấm vào bất kỳ chi tiết nào trên robot để xem tên, vật liệu, kích thước và bước lắp; kéo thanh <b>Tách lớp</b> để xem cấu tạo bên trong.</li>
+        <li><span class="acc">Kích thước:</span> 284,8 × 285 × 134,6 mm — gọn gàng trong hộp 300 × 300 × 500 mm.</li>
+        <li><span class="acc">Gầm thoáng 18 mm:</span> Đáy motor &amp; sàn cao ráo, mũi dốc cách sàn 14 mm nên chạy qua mối nối thảm không bị vướng.</li>
+        <li><span class="acc">Demo trực tiếp:</span> Bấm <b>▶ Demo gom &amp; nhả bóng</b> bên dưới để xem 6 quả bóng leo dốc vào hộc và tự trượt dốc ra!</li>
       </ul>
     </div>
   </div>
@@ -184,151 +200,180 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
       </div>
       <div class="part-badge" hidden></div>
     </div>
+    <div class="demo-status" hidden></div>
     <div class="vbar">
-      <button type="button" data-act="spin">Bật roller</button>
-      <button type="button" data-act="gate" data-labels="Hạ cửa giữ bóng|Dựng cửa lên">Hạ cửa giữ bóng</button>
-      <button type="button" class="ghost active" data-act="formex-extra">Ẩn ốp Formex thêm</button>
+      <button type="button" data-act="demo-balls">▶ Demo gom &amp; nhả bóng</button>
+      <button type="button" class="ghost" data-act="xray">Mặt cắt xem dốc</button>
+      <button type="button" class="ghost" data-act="spin">Bật roller</button>
+      <button type="button" class="ghost" data-act="gate" data-labels="Hạ cửa giữ bóng|Dựng cửa lên">Hạ cửa giữ bóng</button>
       <label class="sl">Tách lớp <input type="range" min="0" max="100" value="0" data-act="explode"></label>
       <button type="button" class="ghost" data-act="reset">Xem lại</button>
     </div>
     <p class="vmsg">Đang tải bản 3D…</p>
   </div>
-  <p class="note">Mẹo: Chọn bộ lọc <b>Formex 5mm</b> hoặc <b>Formex 3mm</b> ở góc trên để làm nổi bật toàn bộ các tấm Formex trên robot.</p>
+
+  <div class="ramp-card">
+    <div class="ramp-svg">
+      <svg viewBox="0 0 640 265" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+        <rect width="640" height="265" fill="#fafcfa"/>
+        <!-- Ground line -->
+        <line x1="20" y1="226" x2="620" y2="226" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="26" y="246" font-size="11.5" fill="#475569">Mặt thảm sân (Z = 0 mm)</text>
+        <!-- Wheels -->
+        <circle cx="265" cy="186" r="38" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+        <circle cx="485" cy="186" r="38" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+        <!-- Main deck Formex 5mm -->
+        <rect x="200" y="160" width="350" height="8" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+        <!-- Ground clearance callout -->
+        <line x1="375" y1="168" x2="375" y2="226" stroke="#16a34a" stroke-width="2"/>
+        <text x="382" y="202" font-size="11.5" font-weight="700" fill="#15803d">Gầm thoáng 18 mm</text>
+        <!-- Front 2-way Ramp (Orange) -->
+        <polygon points="115,204 202,158 202,164 115,210" fill="#ff7b1c" stroke="#c2410c" stroke-width="1.5"/>
+        <!-- Sloped Formex 3mm Tray Floor (6 deg) -->
+        <polygon points="202,158 445,134 445,140 202,164" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+        <!-- Back divider wall -->
+        <rect x="445" y="72" width="6" height="88" fill="#334155"/>
+        <!-- Rear electronics -->
+        <rect x="462" y="128" width="80" height="32" rx="4" fill="#1e40af"/>
+        <text x="502" y="148" text-anchor="middle" font-size="10.5" font-weight="600" fill="#fff">ThingBot + Pin</text>
+        <!-- Elevated Top Roller -->
+        <circle cx="165" cy="112" r="22" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/>
+        <circle cx="165" cy="112" r="14" fill="none" stroke="#ff6a2b" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="165" y="78" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Roller đặt trên</text>
+        <!-- Front Gate -->
+        <rect x="118" y="34" width="7" height="58" rx="2" fill="#2563eb"/>
+        <text x="80" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">Cửa SG90</text>
+        <!-- Balls inside open tray -->
+        <circle cx="275" cy="131" r="21" fill="#ff7b1c" stroke="#9a3412" stroke-width="1.5"/>
+        <circle cx="322" cy="126" r="21" fill="#2fb84c" stroke="#166534" stroke-width="1.5"/>
+        <circle cx="369" cy="121" r="21" fill="#ff7b1c" stroke="#9a3412" stroke-width="1.5"/>
+        <!-- Ball sliding out arrow -->
+        <circle cx="68" cy="204" r="21" fill="#2fb84c" stroke="#166534" stroke-width="1.5"/>
+        <path d="M235 148 Q160 156 96 196" fill="none" stroke="#ff6a2b" stroke-width="2.5" stroke-dasharray="5 3"/>
+        <!-- Open top Human Player hand access arrow -->
+        <path d="M325 22 V82 M314 70 L325 84 L336 70" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+        <text x="325" y="16" text-anchor="middle" font-size="12.5" font-weight="700" fill="#15803d">HỘC HỞ NÓC — Human thò tay lấy / đổi bóng trực tiếp!</text>
+        <text x="120" y="246" font-size="11" font-weight="600" fill="#c2410c">Dốc 2 chiều (mũi cao 14 mm)</text>
+      </svg>
+    </div>
+    <div>
+      <h3>Nguyên lý 3 trong 1 cực gọn</h3>
+      <ul class="facts">
+        <li><b>1. Thu bóng (R1):</b> Roller đặt trên quay vào, kẹp bóng từ thảm kéo ngược lên dốc cam vào hộc Formex dốc 6°.</li>
+        <li><b>2. Human thò tay lấy/đổi bóng:</b> Toàn bộ mặt trên hộc (158 × 167 mm) <b>hở hoàn toàn</b>, không vướng mạch điện hay nắp che.</li>
+        <li><b>3. Nhả bóng trượt dốc (R2):</b> Mở cửa SG90 + roller quay ngược → bóng tự trượt theo sàn dốc 6° và dốc mũi ra sạch 100% trước mũi robot.</li>
+      </ul>
+    </div>
+  </div>
 </div></section>
 
-<section class="band alt" id="lap"><div class="wrap">
-  <h2>Bản lắp ráp 3D tương tác (10 bước)</h2>
-  <p>Chọn từng bước bên phải hoặc bấm <strong>Tự chạy lắp ráp</strong> để xem từng cụm chi tiết trượt vào đúng vị trí. Các chi tiết mới lắp ở bước hiện tại được tô sáng màu cam; bạn có thể xoay, phóng to và bấm trực tiếp vào từng chi tiết trong khung 3D.</p>
+<section class="band alt" id="video"><div class="wrap">
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between">
+    <div>
+      <h2>Video lắp ráp 8 bước &amp; Demo dốc trượt bóng</h2>
+      <p>Video HD 1280×720 dựng trực tiếp từ bản CAD 3D mới: xem đầy đủ thứ tự lắp từng cụm chi tiết (1 → 8), tách lớp và demo bóng trượt dốc thu/nhả.</p>
+    </div>
+    <a class="btn ghost" href="robot-base-lap-rap.mp4" download>Tải video (.mp4)</a>
+  </div>
+  <div class="video-wrap">
+    <video controls preload="metadata" playsinline src="robot-base-lap-rap.mp4"></video>
+  </div>
+</div></section>
+
+<section class="band" id="lap"><div class="wrap">
+  <h2>Tutorial cách lắp ra vô kiểu LEGO (8 bước tương tác 3D)</h2>
+  <p>Bấm <strong>↔ Tách rời bước này</strong> hoặc <strong>🧲 Lắp vào vị trí</strong> để xem chi tiết tháo ra – lắp vào theo đúng hướng. Có cả chế độ <strong>▶ Tự lắp (1→8)</strong> và <strong>◀ Tự tháo (8→1)</strong> để đội tập bảo trì nhanh.</p>
 
   <div class="asm-grid">
     <div class="viewer asm-viewer" id="v-assembly" data-model="m/base" data-mode="assembly">
-      <canvas aria-label="Bản lắp ráp 3D từng bước"></canvas>
+      <canvas aria-label="Tutorial lắp ráp 3D từng bước"></canvas>
       <div class="vtop">
         <div class="part-badge" hidden></div>
       </div>
       <div class="vbar">
         <button type="button" id="asmPrev" class="ghost">← Bước trước</button>
         <button type="button" id="asmNext">Bước sau →</button>
-        <button type="button" id="asmAuto" class="ghost">▶ Tự chạy lắp ráp</button>
+        <button type="button" class="ghost" data-act="toggle-explode-step">↔ Tách rời bước này</button>
+        <button type="button" id="asmAuto" class="ghost">▶ Tự lắp (1→8)</button>
+        <button type="button" id="asmDisasm" class="ghost">◀ Tự tháo (8→1)</button>
         <button type="button" class="ghost active" data-act="ghost">Ẩn khung mờ</button>
-        <button type="button" class="ghost" data-act="reset">Đặt lại góc</button>
       </div>
-      <p class="vmsg">Đang tải bản lắp ráp 3D…</p>
+      <p class="vmsg">Đang tải tutorial lắp ráp 3D…</p>
     </div>
 
     <div class="asm-panel">
-      <div class="asm-controls">
-        <span class="acc" id="asmCounter">Bước 1 / 10</span>
-        <span class="note">Bấm vào bước bất kỳ để xem</span>
+      <div class="asm-head">
+        <div class="lego-badge" id="asmBadge">1</div>
+        <div>
+          <div class="asm-step-title" id="asmTitle">Bước 1</div>
+          <div class="tools-line" id="asmTools"></div>
+        </div>
       </div>
-      <div class="asm-step-title" id="asmTitle">Bước 1 — Khung sàn &amp; tấm đỡ Formex 5 mm</div>
       <p class="asm-step-desc" id="asmDesc"></p>
+      <div class="tip-box" id="asmTip"></div>
       <div class="asm-parts-added" id="asmParts"></div>
       <div class="step-list" id="asmList"></div>
     </div>
   </div>
 </div></section>
 
-<section class="band" id="formex"><div class="wrap">
-  <h2>Bản cắt CNC Formex 5 mm, Formex 3 mm &amp; Sơ đồ đấu dây</h2>
-  <p>Toàn bộ khung robot cắt từ tấm Formex 5 mm và 3 mm (khổ tiêu chuẩn 900 × 600 mm). <strong>Lưu ý an toàn:</strong> Formex là nhựa PVC, <strong>tuyệt đối không cắt laser</strong> (sinh khí clo độc) — chỉ cắt bằng máy CNC router hoặc rọc dao rọc giấy theo bản vẽ.</p>
+<section class="band alt" id="formex"><div class="wrap">
+  <h2>File cắt CNC Formex 5 mm, Formex 3 mm &amp; Sơ đồ đấu dây</h2>
+  <p>Thiết kế tối giản chỉ còn <strong>4 tấm Formex 5 mm + 2 tấm Formex 3 mm</strong> — cắt nhanh, nhẹ, dễ lắp và cực tiết kiệm chi phí. <strong>Lưu ý:</strong> Formex là PVC, không cắt laser (sinh khí độc), chỉ cắt CNC router hoặc rọc tay bằng dao rọc giấy theo kích thước mm bên dưới.</p>
 
   <div class="sheet-grid">
     <div class="sheet-card">
       <div>
-        <h3>1. Tấm Formex 5 mm (4 chi tiết chịu lực)</h3>
-        <p class="note">Đường đỏ = cắt viền ngoài, đường xanh dương = cắt lỗ bên trong.</p>
+        <h3>1. Tấm Formex 5 mm (4 chi tiết khung chính)</h3>
+        <p class="note">File SVG &amp; DXF chuẩn tỉ lệ 1:1 mm (khổ tấm 900×600 mm).</p>
       </div>
       <div class="sheet-preview">
-        <svg viewBox="0 0 600 310" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
-          <rect width="600" height="310" fill="#f8faf8"/>
-          <!-- Deck 224x249 -->
-          <rect x="18" y="18" width="224" height="249" rx="6" fill="#e6f2e4" stroke="#d62828" stroke-width="2"/>
-          <rect x="88" y="64" width="24" height="108" rx="4" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
-          <rect x="122" y="216" width="18" height="14" rx="2" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
-          <circle cx="139" cy="88" r="3" fill="#1d4ed8"/><circle cx="139" cy="158" r="3" fill="#1d4ed8"/>
-          <circle cx="185" cy="88" r="3" fill="#1d4ed8"/><circle cx="185" cy="158" r="3" fill="#1d4ed8"/>
-          <text x="130" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#14181a">Sàn robot (Deck)</text>
-          <text x="130" y="156" text-anchor="middle" font-size="11.5" fill="#4d5753">224 × 249 mm</text>
-          <!-- Plate L -->
-          <polygon points="270,18 312,18 312,30 345,30 345,60 283,64 270,56" fill="#e6f2e4" stroke="#d62828" stroke-width="2"/>
-          <circle cx="298" cy="42" r="4" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
-          <text x="308" y="84" text-anchor="middle" font-size="11.5" font-weight="600" fill="#14181a">Tấm đỡ roller trái</text>
-          <text x="308" y="99" text-anchor="middle" font-size="10.5" fill="#4d5753">75 × 46 mm</text>
-          <!-- Plate R -->
-          <polygon points="385,18 427,18 427,30 460,30 460,60 398,64 385,56" fill="#e6f2e4" stroke="#d62828" stroke-width="2"/>
-          <circle cx="414" cy="42" r="7" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
-          <text x="422" y="84" text-anchor="middle" font-size="11.5" font-weight="600" fill="#14181a">Tấm đỡ roller phải</text>
-          <text x="422" y="99" text-anchor="middle" font-size="10.5" fill="#4d5753">75 × 46 mm (lỗ servo)</text>
-          <!-- Servo shelf -->
-          <rect x="495" y="18" width="44" height="34" rx="4" fill="#e6f2e4" stroke="#d62828" stroke-width="2"/>
-          <rect x="504" y="24" width="6" height="22" rx="2" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
-          <text x="517" y="72" text-anchor="middle" font-size="11.5" font-weight="600" fill="#14181a">Kệ servo</text>
-          <text x="517" y="87" text-anchor="middle" font-size="10.5" fill="#4d5753">37 × 30 mm</text>
-          <text x="270" y="294" font-size="11.5" fill="#4d5753">Tỉ lệ minh họa • File SVG gốc đúng chuẩn 1:1 mm (900×600 mm)</text>
+        <svg viewBox="0 0 560 265" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+          <rect width="560" height="265" fill="#f8faf8"/>
+          <rect x="12" y="12" width="216" height="230" fill="#e6f2e4" stroke="#d62828" stroke-width="2"/>
+          <text x="120" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#14181a">Sàn chính (Deck)</text>
+          <text x="120" y="140" text-anchor="middle" font-size="11.5" fill="#4d5753">216 × 230 × 5 mm</text>
+
+          <rect x="248" y="12" width="219" height="82" fill="#e6f2e4" stroke="#d62828" stroke-width="2"/>
+          <text x="357" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#14181a">Vách hông trái (đỡ roller)</text>
+          <text x="357" y="67" text-anchor="middle" font-size="11" fill="#4d5753">219 × 82 × 5 mm</text>
+
+          <rect x="248" y="112" width="219" height="82" fill="#e6f2e4" stroke="#d62828" stroke-width="2"/>
+          <text x="357" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#14181a">Vách hông phải (đỡ roller)</text>
+          <text x="357" y="167" text-anchor="middle" font-size="11" fill="#4d5753">219 × 82 × 5 mm</text>
+
+          <rect x="486" y="12" width="54" height="44" fill="#e6f2e4" stroke="#d62828" stroke-width="2"/>
+          <text x="513" y="32" text-anchor="middle" font-size="10" font-weight="700" fill="#14181a">Kệ servo</text>
+          <text x="513" y="46" text-anchor="middle" font-size="9.5" fill="#4d5753">36×30</text>
         </svg>
       </div>
-      <table class="part-mini-table">
-        <thead><tr><th>Chi tiết</th><th>Kích thước</th><th>SL</th></tr></thead>
-        <tbody>
-          <tr><td>Sàn robot chính (Deck)</td><td>224 × 249 × 5 mm</td><td>1</td></tr>
-          <tr><td>Tấm đỡ roller trái &amp; phải</td><td>75 × 46 × 5 mm</td><td>2</td></tr>
-          <tr><td>Kệ servo MG996R 360°</td><td>37 × 30 × 5 mm</td><td>1</td></tr>
-        </tbody>
-      </table>
-      <a class="btn" href="robot-base-formex-5mm.svg" download>Tải file CNC Formex 5 mm (.svg)</a>
+      <div class="btn-row">
+        <a class="btn" href="cad/robot-base-formex-5mm.dxf" download>Tải CAD CNC (.dxf)</a>
+        <a class="btn ghost" href="robot-base-formex-5mm.svg" download>Tải SVG (.svg)</a>
+      </div>
     </div>
 
     <div class="sheet-card">
       <div>
-        <h3>2. Tấm Formex 3 mm đầy đủ (10 chi tiết — đã cập nhật)</h3>
-        <p class="note">Đã bổ sung sàn hộp bóng, 2 tấm chắn hông, cản sau và nắp bảo vệ mạch &amp; pin.</p>
+        <h3>2. Tấm Formex 3 mm (2 chi tiết hộc bóng hở nóc)</h3>
+        <p class="note">Rất gọn, có thể cắt CNC hoặc rọc tay bằng thước thép trong 5 phút.</p>
       </div>
       <div class="sheet-preview">
-        <svg viewBox="0 0 720 310" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
-          <rect width="720" height="310" fill="#f8fafc"/>
-          <!-- Row 1 -->
-          <rect x="10" y="10" width="243" height="55" fill="#e0f2fe" stroke="#d62828" stroke-width="2"/>
-          <text x="131" y="42" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Vách trái hộp bóng (243×55)</text>
-          <rect x="273" y="10" width="243" height="55" fill="#e0f2fe" stroke="#d62828" stroke-width="2"/>
-          <text x="394" y="42" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Vách phải hộp bóng (243×55)</text>
-          <rect x="536" y="10" width="162" height="46" fill="#e0f2fe" stroke="#d62828" stroke-width="2"/>
-          <text x="617" y="38" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Chặn sau (162×46)</text>
-          <!-- Row 2 -->
-          <rect x="10" y="85" width="162" height="205" fill="#dcfce7" stroke="#d62828" stroke-width="2"/>
-          <text x="91" y="182" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Sàn hộp bóng</text>
-          <text x="91" y="200" text-anchor="middle" font-size="11.5" fill="#334155">162 × 205 mm</text>
+        <svg viewBox="0 0 400 215" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+          <rect width="400" height="215" fill="#f8fafc"/>
+          <rect x="16" y="16" width="158" height="167" fill="#e0f2fe" stroke="#d62828" stroke-width="2"/>
+          <text x="95" y="95" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Sàn hộc bóng (dốc 6°)</text>
+          <text x="95" y="113" text-anchor="middle" font-size="11" fill="#334155">158 × 167 × 3 mm</text>
 
-          <rect x="192" y="85" width="100" height="45" fill="#fef3c7" stroke="#d62828" stroke-width="2"/>
-          <text x="242" y="111" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">Chắn hông L</text>
-          <rect x="312" y="85" width="100" height="45" fill="#fef3c7" stroke="#d62828" stroke-width="2"/>
-          <text x="362" y="111" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">Chắn hông R</text>
-
-          <rect x="192" y="150" width="224" height="38" fill="#fef3c7" stroke="#d62828" stroke-width="2"/>
-          <text x="304" y="173" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Cản sau / Bảng số đội (224×38)</text>
-
-          <rect x="192" y="206" width="140" height="30" fill="#fef3c7" stroke="#d62828" stroke-width="2"/>
-          <text x="262" y="225" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">Chân nắp L (140×30)</text>
-          <rect x="192" y="248" width="140" height="30" fill="#fef3c7" stroke="#d62828" stroke-width="2"/>
-          <text x="262" y="267" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">Chân nắp R (140×30)</text>
-
-          <rect x="436" y="85" width="168" height="140" fill="#fef3c7" stroke="#d62828" stroke-width="2"/>
-          <rect x="460" y="103" width="120" height="42" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
-          <text x="520" y="128" text-anchor="middle" font-size="10" fill="#1d4ed8">Cửa sổ xem bóng</text>
-          <text x="520" y="178" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Nắp che mạch &amp; pin</text>
-          <text x="520" y="195" text-anchor="middle" font-size="11" fill="#334155">168 × 140 mm</text>
+          <rect x="196" y="16" width="158" height="55" fill="#e0f2fe" stroke="#d62828" stroke-width="2"/>
+          <text x="275" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Vách ngăn sau hộc</text>
+          <text x="275" y="58" text-anchor="middle" font-size="10.5" fill="#334155">158 × 55 × 3 mm</text>
         </svg>
       </div>
-      <table class="part-mini-table">
-        <thead><tr><th>Chi tiết</th><th>Kích thước</th><th>SL</th></tr></thead>
-        <tbody>
-          <tr><td>Vách bên hộp bóng (trái + phải)</td><td>243 × 55 × 3 mm</td><td>2</td></tr>
-          <tr><td>Tấm chặn sau + Sàn hộp bóng</td><td>162×46 &amp; 162×205 mm</td><td>2</td></tr>
-          <tr><td>Tấm chắn hông + Cản sau (mới)</td><td>100×45 (×2) &amp; 224×38 mm</td><td>3</td></tr>
-          <tr><td>Nắp che mạch + 2 chân đỡ (mới)</td><td>168×140 &amp; 140×30 (×2) mm</td><td>3</td></tr>
-        </tbody>
-      </table>
-      <a class="btn" href="robot-base-formex-3mm.svg" download>Tải file CNC Formex 3 mm (.svg)</a>
+      <div class="btn-row">
+        <a class="btn" href="cad/robot-base-formex-3mm.dxf" download>Tải CAD CNC (.dxf)</a>
+        <a class="btn ghost" href="robot-base-formex-3mm.svg" download>Tải SVG (.svg)</a>
+      </div>
     </div>
   </div>
 
@@ -336,7 +381,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
       <div>
         <h3>3. Sơ đồ đấu dây (ThingBot C3 + 4 Motor TT + 2 Servo + PS2 + 2 Pin 18650)</h3>
-        <p class="note" style="margin:4px 0 0">Kiểm tra đúng chiều dây servo (Nâu = GND, Đỏ = 5V, Vàng = Tín hiệu) và đo đủ 7–8,4 V trước khi cấp nguồn.</p>
+        <p class="note" style="margin:4px 0 0">Kiểm tra đúng chiều dây servo (Nâu = GND, Đỏ = 5V, Vàng = Tín hiệu) và đo đủ 7–8,4 V trước khi bật công tắc.</p>
       </div>
       <a class="btn ghost" href="so-do-day-robot-base.svg" download>Tải sơ đồ dây (.svg)</a>
     </div>
@@ -344,40 +389,40 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
   </div>
 </div></section>
 
-<section class="band alt" id="choi"><div class="wrap">
-  <h2>Cách chơi &amp; Điều khiển tay PS2</h2>
+<section class="band" id="choi"><div class="wrap">
+  <h2>Cách chơi &amp; Bản đồ nút tay PS2</h2>
   <div class="lead" style="margin-top:14px">
     <div>
-      <h3>Chiến thuật trong trận</h3>
+      <h3>3 thao tác trong trận</h3>
       <table>
         <thead><tr><th>Thao tác</th><th>Cách thực hiện</th></tr></thead>
         <tbody>
-          <tr><td><b>Gom bóng</b></td><td>Giữ <b>R1</b> (cửa tự dựng, roller quay vào) rồi tiến vào đám bóng. Dùng cần trái chạy ngang để căn thẳng mũi robot vào bóng.</td></tr>
-          <tr><td><b>Chứa bóng</b></td><td>Thả <b>R1</b> → cửa SG90 tự hạ xuống chắn trước roller, bóng nằm gọn trong hộp Formex khi chạy và quay.</td></tr>
-          <tr><td><b>Nhả cho Human</b></td><td>Về ô Xuất phát, giữ <b>R2</b> (cửa dựng, roller quay ngược) rồi lùi chậm — bóng tự lăn theo sàn dốc 3° ra hết trước mũi robot.</td></tr>
+          <tr><td><b>Gom bóng</b></td><td>Giữ <b>R1</b> (cửa dựng, roller trên quay vào) rồi chạy tới — bóng leo dốc cam vào hộc hở nóc.</td></tr>
+          <tr><td><b>Human đổi bóng</b></td><td>Thả <b>R1</b> cho cửa hạ giữ bóng. Chạy về ô Xuất phát/Tiếp tế: Human <b>thò tay thẳng vào hộc hở nóc</b> lấy hoặc đổi bóng ngay!</td></tr>
+          <tr><td><b>Nhả trượt dốc</b></td><td>Giữ <b>R2</b> (cửa dựng, roller quay ngược) → bóng tự trượt theo sàn dốc 6° &amp; dốc cam ra sạch trước mũi robot.</td></tr>
         </tbody>
       </table>
     </div>
     <div>
-      <h3>Bản đồ nút tay PS2</h3>
+      <h3>Nút trên tay PS2</h3>
       <table>
         <thead><tr><th>Nút</th><th>Chức năng</th></tr></thead>
         <tbody>
           <tr><td><b>Cần trái</b></td><td>Tiến / lùi / chạy ngang (strafe)</td></tr>
-          <tr><td><b>Cần phải</b></td><td>Xoay trái / xoay phải tại chỗ</td></tr>
-          <tr><td><b>L2 (giữ)</b></td><td>Chế độ chạy chậm 50% để căn bóng chính xác</td></tr>
-          <tr><td><b>R1 (giữ)</b></td><td>Mở cửa + roller quay vào gom bóng</td></tr>
-          <tr><td><b>R2 (giữ)</b></td><td>Mở cửa + roller quay ngược nhả bóng</td></tr>
-          <tr><td><b>Thả R1, R2</b></td><td>Cửa tự hạ xuống giữ bóng trong gầm</td></tr>
+          <tr><td><b>Cần phải</b></td><td>Quay trái / quay phải</td></tr>
+          <tr><td><b>L2 (giữ)</b></td><td>Chạy chậm 50% để căn bóng chuẩn</td></tr>
+          <tr><td><b>R1 (giữ)</b></td><td>Mở cửa + roller kéo bóng lên dốc vào hộc</td></tr>
+          <tr><td><b>R2 (giữ)</b></td><td>Mở cửa + nhả bóng trượt dốc ra trước</td></tr>
+          <tr><td><b>Thả R1, R2</b></td><td>Cửa tự hạ xuống giữ bóng trong hộc</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 </div></section>
 
-<section class="band" id="san"><div class="wrap">
+<section class="band alt" id="san"><div class="wrap">
   <h2>Sân thi đấu 3D theo luật FAnRoC 2026–2027</h2>
-  <p>Mô hình 3D đầy đủ gồm núi 3 rãnh, lỗ cắm cờ, xà leo và các vùng màu trên sân giúp đội lên đường chạy và xác định vị trí ô Xuất phát.</p>
+  <p>Núi 3 rãnh, lỗ cắm cờ, xà leo và các vùng trên sân giúp đội lên đường chạy và xác định ô Xuất phát.</p>
   <div class="viewer" id="v-field" data-model="m/field">
     <canvas aria-label="Sân 3D FAnRoC"></canvas>
     <div class="vbar">
@@ -387,55 +432,55 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
   </div>
 </div></section>
 
-<section class="band alt" id="file"><div class="wrap">
-  <h2>Tải trọn bộ file (Code, Formex SVG, 5 file STL in 3D)</h2>
-  <p>Tất cả liên kết bên dưới tải trực tiếp trên mọi trình duyệt máy tính và điện thoại. Gói ZIP tổng hợp đã bao gồm code Arduino PS2, 2 file cắt Formex, 5 file STL in 3D, sơ đồ dây và README.</p>
+<section class="band" id="file"><div class="wrap">
+  <h2>Trung tâm tải CAD đầy đủ (3D OBJ/STL, 2D DXF/SVG), Code &amp; Video</h2>
+  <p>Mở được trực tiếp trên <strong>SolidWorks, Fusion 360, Onshape, FreeCAD, Blender, Bambu Studio, Cura, AutoCAD</strong>. Mọi nút đều tải thẳng trên cả máy tính và điện thoại.</p>
 
   <div class="dl">
     <div class="dl-card">
-      <div><b>Trọn bộ ZIP (Tất cả trong 1)</b><p class="note">Code PS2, README, sơ đồ dây, 2 file cắt Formex 5mm &amp; 3mm, và 5 file STL in 3D.</p></div>
-      <a class="btn" href="robot-base-code-va-file-cat.zip" download>Tải trọn bộ (.zip)</a>
+      <div><b>Trọn bộ CAD 3D + 2D (.zip)</b><p class="note">Full assembly OBJ + STL, 5 file STL in 3D, 2 file CNC DXF &amp; 2 file SVG.</p></div>
+      <a class="btn" href="robot-base-cad-full.zip" download>Tải trọn bộ CAD (.zip)</a>
     </div>
     <div class="dl-card">
-      <div><b>File cắt Formex 5 mm</b><p class="note">Sàn robot, 2 tấm đỡ roller (có lỗ trục cửa), kệ servo MG996R.</p></div>
-      <a class="btn ghost" href="robot-base-formex-5mm.svg" download>Tải Formex 5 mm (.svg)</a>
+      <div><b>CAD 3D Tổng thể (.obj)</b><p class="note">Tách sẵn từng nhóm chi tiết (mm) — mở &amp; chỉnh sửa trong Fusion 360, Blender, Onshape.</p></div>
+      <a class="btn ghost" href="cad/robot-base-full.obj" download>Tải Full CAD (.obj)</a>
     </div>
     <div class="dl-card">
-      <div><b>File cắt Formex 3 mm (Đầy đủ)</b><p class="note">Hộp bóng (vách, chặn sau, sàn hộp) + 2 chắn hông + cản sau + nắp che mạch.</p></div>
-      <a class="btn ghost" href="robot-base-formex-3mm.svg" download>Tải Formex 3 mm (.svg)</a>
+      <div><b>CAD 3D Tổng thể (.stl)</b><p class="note">Mô hình lắp ráp hoàn chỉnh tỉ lệ 1:1 mm — xem nhanh trong mọi phần mềm CAD/Slicer.</p></div>
+      <a class="btn ghost" href="cad/robot-base-full.stl" download>Tải Full CAD (.stl)</a>
     </div>
     <div class="dl-card">
-      <div><b>Sơ đồ đấu dây</b><p class="note">ThingBot C3, 4 motor TT, MG996R, SG90, receiver PS2, 2 pin 18650.</p></div>
-      <a class="btn ghost" href="so-do-day-robot-base.svg" download>Tải sơ đồ dây (.svg)</a>
+      <div><b>Code PS2 + File cắt + STL (.zip)</b><p class="note">Code Arduino ThingBot C3, sơ đồ dây, README, DXF/SVG &amp; 5 STL in 3D.</p></div>
+      <a class="btn ghost" href="robot-base-code-va-file-cat.zip" download>Tải Code + File cắt (.zip)</a>
     </div>
   </div>
 
-  <h3 style="margin-top:32px">5 file in 3D (.STL) tách sẵn từ bản 3D</h3>
+  <h3 style="margin-top:30px">5 file in 3D (.STL) tải lẻ</h3>
   <div class="dl">
     <div class="dl-card">
-      <div><b>Giá motor TT (In ×4, PLA)</b><p class="note">11,1 × 43 × 42 mm • Infill 30–40%</p></div>
+      <div><b>Dốc trượt 2 chiều (In ×1, PLA)</b><p class="note">158 × 55 × 38 mm • Có gờ dẫn bóng 2 bên</p></div>
+      <a class="btn ghost" href="stl/doc-truot-2-chieu-PLA.stl" download>Tải STL</a>
+    </div>
+    <div class="dl-card">
+      <div><b>Giá motor TT (In ×4, PLA)</b><p class="note">Bắt 4 góc dưới sàn Formex 5 mm</p></div>
       <a class="btn ghost" href="stl/gia-motor-tt-PLA.stl" download>Tải STL</a>
     </div>
     <div class="dl-card">
-      <div><b>Lõi roller dây thun (In ×1, PLA)</b><p class="note">176 × Ø36 mm • Có sẵn lỗ luồn 4 sợi dây thun</p></div>
+      <div><b>Lõi roller dây thun (In ×1, PLA)</b><p class="note">Đặt trên cao ở mũi, luồn 4 sợi dây thun</p></div>
       <a class="btn ghost" href="stl/roller-day-thun-PLA.stl" download>Tải STL</a>
     </div>
     <div class="dl-card">
-      <div><b>Cửa giữ bóng (In ×1, PETG)</b><p class="note">203 × 10 × 63 mm • Khuyên dùng PETG cho bền dẻo</p></div>
+      <div><b>Cửa giữ bóng (In ×1, PETG)</b><p class="note">Chắn mũi hộc bóng khi chạy, gập lên khi thu/nhả</p></div>
       <a class="btn ghost" href="stl/cua-giu-bong-PETG.stl" download>Tải STL</a>
     </div>
     <div class="dl-card">
-      <div><b>Giá servo SG90 (In ×1, PLA)</b><p class="note">11 × 18 × 39 mm • Dán mặt ngoài tấm đỡ trái</p></div>
+      <div><b>Giá servo SG90 (In ×1, PLA)</b><p class="note">Gắn mặt ngoài vách hông trái</p></div>
       <a class="btn ghost" href="stl/gia-servo-cua-PLA.stl" download>Tải STL</a>
-    </div>
-    <div class="dl-card">
-      <div><b>Dốc dẫn bóng sau roller (In ×1, PLA)</b><p class="note">162 × 30 × 4,5 mm • Dán ngay sau roller</p></div>
-      <a class="btn ghost" href="stl/doc-dan-bong-PLA.stl" download>Tải STL</a>
     </div>
   </div>
 
   <h3 style="margin-top:32px">Checklist vật tư cần chuẩn bị (BOM)</h3>
-  <p class="note">Đánh dấu từng món đã có — trình duyệt sẽ tự lưu tiến độ của đội bạn.</p>
+  <p class="note">Đánh dấu từng món đã mua/cắt — trình duyệt tự lưu tiến độ.</p>
   <table>
     <thead><tr><th style="width:40px">Xong</th><th>Vật tư / Linh kiện</th><th>Số lượng</th><th>Ghi chú</th></tr></thead>
     <tbody id="bomBody"></tbody>
@@ -443,7 +488,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 </div></section>
 
 <footer class="band"><div class="wrap">
-  Robot base FAnRoC 2026–2027 • Bản 3D, hướng dẫn lắp ráp 10 bước, bản cắt Formex 5mm/3mm và file STL chạy trực tiếp trên trình duyệt máy tính &amp; điện thoại. Nhờ giáo viên hoặc người có kinh nghiệm kiểm tra mạch điện trước khi cấp nguồn thật.
+  Robot base FAnRoC 2026–2027 (Bản hộc hở nóc — gầm thoáng 18 mm — dốc 2 chiều) • Mở mượt trên máy tính &amp; điện thoại. Nhờ giáo viên kiểm tra mạch điện trước khi cấp nguồn thật.
 </div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -451,7 +496,6 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 <script src="viewer.js"></script>
 <script>
 (() => {
-  // Light / Dark theme toggle
   const root = document.documentElement;
   const savedTheme = localStorage.getItem('fanroc-theme');
   if (savedTheme) root.dataset.theme = savedTheme;
@@ -462,15 +506,16 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     localStorage.setItem('fanroc-theme', next);
   });
 
-  // Assembly 10-step UI wiring
   const steps = window.FANROC_ASSEMBLY_STEPS || [];
   const pinfo = window.FANROC_PART_INFO || {};
   const asmEl = document.getElementById('v-assembly');
   const listEl = document.getElementById('asmList');
+  const badgeEl = document.getElementById('asmBadge');
   const titleEl = document.getElementById('asmTitle');
+  const toolsEl = document.getElementById('asmTools');
   const descEl = document.getElementById('asmDesc');
+  const tipEl = document.getElementById('asmTip');
   const partsEl = document.getElementById('asmParts');
-  const counterEl = document.getElementById('asmCounter');
 
   listEl.innerHTML = steps.map((s, i) => `
     <button type="button" class="step-item" data-step="${i + 1}">
@@ -482,9 +527,11 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
   function renderStepUI(stepNum) {
     const s = steps[stepNum - 1];
     if (!s) return;
-    counterEl.textContent = `Bước ${stepNum} / ${steps.length}`;
+    badgeEl.textContent = stepNum;
     titleEl.textContent = s.title;
+    toolsEl.textContent = '🔧 Dụng cụ: ' + (s.tools || '');
     descEl.textContent = s.desc;
+    tipEl.innerHTML = '<b>Mẹo lắp:</b> ' + (s.tip || '');
     const added = Object.values(pinfo).filter(p => p.step === stepNum);
     partsEl.innerHTML = added.map(p => `<span class="chip ${p.mat}">${p.label}</span>`).join('');
     listEl.querySelectorAll('.step-item').forEach(btn => {
@@ -508,23 +555,24 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     if (asmEl._assembly) asmEl._assembly.setStep(asmEl._assembly.getStep() + 1);
   });
   document.getElementById('asmAuto').addEventListener('click', e => {
-    if (asmEl._assembly) asmEl._assembly.toggleAuto(e.currentTarget);
+    if (asmEl._assembly) asmEl._assembly.toggleAuto(e.currentTarget, 1);
+  });
+  document.getElementById('asmDisasm').addEventListener('click', e => {
+    if (asmEl._assembly) asmEl._assembly.toggleAuto(e.currentTarget, -1);
   });
 
-  // BOM checklist with localStorage
   const bomItems = [
-    ['Tấm Formex 5 mm (cắt CNC 4 chi tiết)', '1 tấm', 'Sàn robot, 2 tấm đỡ roller, kệ servo'],
-    ['Tấm Formex 3 mm (cắt CNC / tay 10 chi tiết)', '1 tấm', 'Hộp bóng, 2 chắn hông, cản sau, nắp che mạch'],
-    ['Chi tiết in 3D (PLA + PETG)', '8 món', '4 giá motor, 1 roller, 1 giá SG90, 1 dốc (PLA) + 1 cửa (PETG)'],
-    ['Motor giảm tốc TT vàng', '4 cái', 'Lắp vào 4 giá dưới sàn'],
+    ['Tấm Formex 5 mm (4 chi tiết khung chính)', '1 tấm', 'Sàn chính 216×230, 2 vách hông 219×82, kệ servo'],
+    ['Tấm Formex 3 mm (2 chi tiết hộc bóng hở nóc)', '1 tấm', 'Sàn dốc 158×167, vách ngăn sau 158×55'],
+    ['Chi tiết in 3D (PLA + PETG)', '8 món', '4 giá motor, 1 dốc trượt 2 chiều, 1 roller, 1 giá SG90 (PLA) + 1 cửa (PETG)'],
+    ['Motor giảm tốc TT vàng', '4 cái', 'Bắt dưới sàn — gầm thoáng 18 mm'],
     ['Bánh Mecanum Ø60 mm (trục TT)', '2 loại A + 2 loại B', 'Lắp hình chữ X nhìn từ trên xuống'],
-    ['Servo MG996R quay 360°', '1 cái', 'Quay trục roller gom/nhả bóng'],
-    ['Servo SG90', '1 cái', 'Đóng mở cửa giữ bóng trước roller'],
-    ['Mạch ThingBot C3 + Tay PS2 & Receiver', '1 bộ', 'Lấy chân GPIO thật trong OpenBlock Desktop'],
-    ['2 cell pin 18650 (xả ≥ 10A) + Đế nối tiếp + Công tắc', '1 bộ', '7,4 V (cần 5–9 V cho ThingBot), nên có 1 bộ dự phòng'],
-    ['Trục thép Ø4 mm (195 mm) + 4 dây thun dài + Vít M3 + Keo 502/nến', '1 bộ', 'Làm trục roller và cố định khung Formex'],
+    ['Servo MG996R quay 360° + Servo SG90', '1 + 1 cái', 'MG996R quay roller trên; SG90 đóng/mở cửa giữ bóng'],
+    ['Mạch ThingBot C3 + Tay PS2 & Receiver', '1 bộ', 'Đặt gọn khoang sau vách ngăn'],
+    ['2 cell pin 18650 (xả ≥ 10A) + Đế nối tiếp + Công tắc', '1 bộ', '7,4 V (cần 5–9 V cho ThingBot)'],
+    ['Trục thép Ø4 mm (175 mm) + 4 dây thun + Vít M3 + Keo 502/nến', '1 bộ', 'Lắp trục roller và cố định khung Formex'],
   ];
-  const savedBom = JSON.parse(localStorage.getItem('fanroc-bom') || '{}');
+  const savedBom = JSON.parse(localStorage.getItem('fanroc-bom-v2') || '{}');
   const bomBody = document.getElementById('bomBody');
   bomBody.innerHTML = bomItems.map((it, idx) => {
     const checked = !!savedBom[idx];
@@ -539,7 +587,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     const cb = e.target.closest('.bom-check');
     if (!cb) return;
     savedBom[cb.dataset.i] = cb.checked;
-    localStorage.setItem('fanroc-bom', JSON.stringify(savedBom));
+    localStorage.setItem('fanroc-bom-v2', JSON.stringify(savedBom));
     cb.closest('tr').classList.toggle('done', cb.checked);
   });
 })();

@@ -1,33 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900mm" height="600mm" viewBox="0 0 3401.575 2267.717">
-<g id="guide_l">
-<path fill="none" stroke="#ff0000" d="M37.795 37.795L956.220 37.795L956.220 245.669L37.795 245.669Z"/>
-</g>
-<g id="guide_r">
-<path fill="none" stroke="#ff0000" d="M1031.811 37.795L1950.236 37.795L1950.236 245.669L1031.811 245.669Z"/>
-</g>
-<g id="back_stop">
-<path fill="none" stroke="#ff0000" d="M2025.827 37.795L2638.110 37.795L2638.110 211.654L2025.827 211.654Z"/>
-</g>
-<g id="box_floor">
-<path fill="none" stroke="#ff0000" d="M37.795 321.260L650.079 321.260L650.079 1096.063L37.795 1096.063Z"/>
-</g>
-<g id="side_guard_l">
-<path fill="none" stroke="#ff0000" d="M725.669 321.260L1103.622 321.260L1103.622 491.339L725.669 491.339Z"/>
-</g>
-<g id="side_guard_r">
-<path fill="none" stroke="#ff0000" d="M1179.213 321.260L1557.165 321.260L1557.165 491.339L1179.213 491.339Z"/>
-</g>
-<g id="rear_bumper">
-<path fill="none" stroke="#ff0000" d="M725.669 566.929L1572.283 566.929L1572.283 710.551L725.669 710.551Z"/>
-</g>
-<g id="hood_top">
-<path fill="none" stroke="#0000ff" d="M1738.583 389.291L2192.126 389.291L2192.126 548.031L1738.583 548.031Z"/>
-<path fill="none" stroke="#ff0000" d="M1647.874 321.260L2282.835 321.260L2282.835 850.394L1647.874 850.394Z"/>
-</g>
-<g id="hood_riser_l">
-<path fill="none" stroke="#ff0000" d="M725.669 778.583L1254.803 778.583L1254.803 891.969L725.669 891.969Z"/>
-</g>
-<g id="hood_riser_r">
-<path fill="none" stroke="#ff0000" d="M725.669 937.323L1254.803 937.323L1254.803 1050.709L725.669 1050.709Z"/>
-</g>
+<g id="tray_floor"><path fill="none" stroke="#ff0000" d="M37.795 37.795L634.961 37.795L634.961 668.976L37.795 668.976Z"/></g>
+<g id="back_stop"><path fill="none" stroke="#ff0000" d="M710.551 37.795L1307.717 37.795L1307.717 245.669L710.551 245.669Z"/></g>
 </svg>

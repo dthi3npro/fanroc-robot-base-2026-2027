@@ -1,61 +1,51 @@
-// Interactive 3D viewer for Robot base FAnRoC 2026–2027 (hero viewer, 10-step assembly viewer, and 3D field)
+// Interactive 3D viewer for Robot base FAnRoC 2026–2027 (Open-Top High-Clearance Edition)
+// Features: Hero 3D viewer + 2-way ramp ball-slide simulation + X-ray view + 8-step LEGO assemble/disassemble viewer + 3D field
 (() => {
   const ROLL = [['roller', 'bands', 'roller_axle']];
   const cache = new Map();
 
-  // Part catalog: Vietnamese name, material group, dimensions, explode vector (in robot Z-up mm), assembly step (1..10)
   const PART_INFO = {
-    deck:         { label: 'Sàn robot chính', mat: 'formex5', dim: '224 × 249 × 5 mm', exp: [0, 0, 26], step: 1 },
-    plate_l:      { label: 'Tấm đỡ roller trái', mat: 'formex5', dim: '75 × 46 × 5 mm', exp: [-30, -42, 6], step: 1 },
-    plate_r:      { label: 'Tấm đỡ roller phải', mat: 'formex5', dim: '75 × 46 × 5 mm', exp: [30, -42, 6], step: 1 },
-    servo_shelf:  { label: 'Kệ servo MG996R', mat: 'formex5', dim: '37 × 30 × 5 mm', exp: [44, -46, 4], step: 1 },
+    deck:         { label: 'Sàn chính Formex 5 mm', mat: 'formex5', dim: '216 × 230 × 5 mm', exp: [0, 0, 20], step: 1 },
+    plate_l:      { label: 'Vách hông trái (đỡ roller & hộc)', mat: 'formex5', dim: '219 × 82 × 5 mm', exp: [-48, -18, 22], step: 1 },
+    plate_r:      { label: 'Vách hông phải (đỡ roller & hộc)', mat: 'formex5', dim: '219 × 82 × 5 mm', exp: [48, -18, 22], step: 1 },
+    servo_shelf:  { label: 'Kệ servo MG996R 360°', mat: 'formex5', dim: '36 × 30 × 5 mm', exp: [64, -32, 16], step: 1 },
 
-    bracket_fl:   { label: 'Giá motor trước trái (PLA)', mat: 'print3d', dim: '11 × 43 × 42 mm', exp: [-24, -18, -18], step: 2 },
-    bracket_fr:   { label: 'Giá motor trước phải (PLA)', mat: 'print3d', dim: '11 × 43 × 42 mm', exp: [24, -18, -18], step: 2 },
-    bracket_bl:   { label: 'Giá motor sau trái (PLA)', mat: 'print3d', dim: '11 × 43 × 42 mm', exp: [-24, 18, -18], step: 2 },
-    bracket_br:   { label: 'Giá motor sau phải (PLA)', mat: 'print3d', dim: '11 × 43 × 42 mm', exp: [24, 18, -18], step: 2 },
+    bracket_fl:   { label: 'Giá motor trước trái (PLA)', mat: 'print3d', dim: '11 × 43 × 29 mm', exp: [-26, -18, -22], step: 2 },
+    bracket_fr:   { label: 'Giá motor trước phải (PLA)', mat: 'print3d', dim: '11 × 43 × 29 mm', exp: [26, -18, -22], step: 2 },
+    bracket_bl:   { label: 'Giá motor sau trái (PLA)', mat: 'print3d', dim: '11 × 43 × 29 mm', exp: [-26, 18, -22], step: 2 },
+    bracket_br:   { label: 'Giá motor sau phải (PLA)', mat: 'print3d', dim: '11 × 43 × 29 mm', exp: [26, 18, -22], step: 2 },
 
-    motor_fl:     { label: 'Motor TT trước trái', mat: 'elec', dim: 'Motor giảm tốc TT', exp: [-48, -22, -26], step: 3 },
-    motor_fr:     { label: 'Motor TT trước phải', mat: 'elec', dim: 'Motor giảm tốc TT', exp: [48, -22, -26], step: 3 },
-    motor_bl:     { label: 'Motor TT sau trái', mat: 'elec', dim: 'Motor giảm tốc TT', exp: [-48, 22, -26], step: 3 },
-    motor_br:     { label: 'Motor TT sau phải', mat: 'elec', dim: 'Motor giảm tốc TT', exp: [48, 22, -26], step: 3 },
+    motor_fl:     { label: 'Motor TT trước trái', mat: 'elec', dim: 'Motor giảm tốc TT', exp: [-54, -22, -26], step: 3 },
+    motor_fr:     { label: 'Motor TT trước phải', mat: 'elec', dim: 'Motor giảm tốc TT', exp: [54, -22, -26], step: 3 },
+    motor_bl:     { label: 'Motor TT sau trái', mat: 'elec', dim: 'Motor giảm tốc TT', exp: [-54, 22, -26], step: 3 },
+    motor_br:     { label: 'Motor TT sau phải', mat: 'elec', dim: 'Motor giảm tốc TT', exp: [54, 22, -26], step: 3 },
 
-    wheel_fl:     { label: 'Bánh Mecanum trước trái (Loại A)', mat: 'elec', dim: 'Ø60 × 26 mm', exp: [-84, -26, -30], step: 4 },
-    wheel_fr:     { label: 'Bánh Mecanum trước phải (Loại B)', mat: 'elec', dim: 'Ø60 × 26 mm', exp: [84, -26, -30], step: 4 },
-    wheel_bl:     { label: 'Bánh Mecanum sau trái (Loại B)', mat: 'elec', dim: 'Ø60 × 26 mm', exp: [-84, 26, -30], step: 4 },
-    wheel_br:     { label: 'Bánh Mecanum sau phải (Loại A)', mat: 'elec', dim: 'Ø60 × 26 mm', exp: [84, 26, -30], step: 4 },
+    wheel_fl:     { label: 'Bánh Mecanum trước trái (Loại A)', mat: 'elec', dim: 'Ø60 × 26 mm', exp: [-88, -26, -28], step: 4 },
+    wheel_fr:     { label: 'Bánh Mecanum trước phải (Loại B)', mat: 'elec', dim: 'Ø60 × 26 mm', exp: [88, -26, -28], step: 4 },
+    wheel_bl:     { label: 'Bánh Mecanum sau trái (Loại B)', mat: 'elec', dim: 'Ø60 × 26 mm', exp: [-88, 26, -28], step: 4 },
+    wheel_br:     { label: 'Bánh Mecanum sau phải (Loại A)', mat: 'elec', dim: 'Ø60 × 26 mm', exp: [88, 26, -28], step: 4 },
 
-    roller:       { label: 'Lõi roller dây thun (PLA)', mat: 'print3d', dim: '176 × Ø36 mm', exp: [0, -72, -6], step: 5 },
-    roller_axle:  { label: 'Trục thép roller Ø4 mm', mat: 'elec', dim: 'Ø4 × 195 mm', exp: [0, -72, -6], step: 5 },
-    bands:        { label: '4 sợi dây thun gom bóng', mat: 'elec', dim: 'Dây thun dài', exp: [0, -72, -6], step: 5 },
-    roller_servo: { label: 'Servo MG996R 360° quay roller', mat: 'elec', dim: '40 × 20 × 43 mm', exp: [54, -52, 18], step: 5 },
+    back_stop:    { label: 'Vách ngăn sau hộc bóng', mat: 'formex3', dim: '158 × 55 × 3 mm', exp: [0, 26, 52], step: 5 },
+    tray_floor:   { label: 'Sàn hộc bóng hở nóc (dốc 6°)', mat: 'formex3', dim: '158 × 167 × 3 mm', exp: [0, 0, 62], step: 5 },
+    ramp:         { label: 'Dốc trượt 2 chiều thu/nhả bóng (PLA)', mat: 'print3d', dim: '158 × 55 × 38 mm', exp: [0, -76, -12], step: 5 },
 
-    gate_bracket: { label: 'Giá servo cửa giữ bóng (PLA)', mat: 'print3d', dim: '11 × 18 × 39 mm', exp: [-42, -72, 22], step: 6 },
-    gate_servo:   { label: 'Servo SG90 đóng/mở cửa', mat: 'elec', dim: '23 × 12 × 29 mm', exp: [-54, -76, 26], step: 6 },
-    gate:         { label: 'Cửa giữ bóng (PETG)', mat: 'print3d', dim: '203 × 10 × 63 mm', exp: [0, -86, 40], step: 6 },
+    roller:       { label: 'Lõi roller dây thun đặt trên (PLA)', mat: 'print3d', dim: '155 × Ø36 mm', exp: [0, -64, 52], step: 6 },
+    roller_axle:  { label: 'Trục thép roller Ø4 mm', mat: 'elec', dim: 'Ø4 × 175 mm', exp: [0, -64, 52], step: 6 },
+    bands:        { label: '4 sợi dây thun gom bóng', mat: 'elec', dim: 'Dây thun dài', exp: [0, -64, 52], step: 6 },
+    roller_servo: { label: 'Servo MG996R 360° quay roller', mat: 'elec', dim: '40 × 20 × 43 mm', exp: [62, -46, 36], step: 6 },
 
-    guide_l:      { label: 'Vách trái hộp bóng', mat: 'formex3', dim: '243 × 55 × 3 mm', exp: [-24, 0, -42], step: 7 },
-    guide_r:      { label: 'Vách phải hộp bóng', mat: 'formex3', dim: '243 × 55 × 3 mm', exp: [24, 0, -42], step: 7 },
-    back_stop:    { label: 'Tấm chặn sau hộp bóng', mat: 'formex3', dim: '162 × 46 × 3 mm', exp: [0, 48, -42], step: 7 },
-    box_floor:    { label: 'Sàn hộp bóng (dốc 3°)', mat: 'formex3', dim: '162 × 205 × 3 mm', exp: [0, 0, -74], step: 7 },
-    ramp:         { label: 'Dốc dẫn bóng sau roller (PLA)', mat: 'print3d', dim: '162 × 30 × 4.5 mm', exp: [0, -56, -54], step: 7 },
+    gate_bracket: { label: 'Giá servo cửa giữ bóng (PLA)', mat: 'print3d', dim: '11 × 18 × 28 mm', exp: [-54, -64, 42], step: 7 },
+    gate_servo:   { label: 'Servo SG90 đóng/mở cửa', mat: 'elec', dim: '23 × 12 × 29 mm', exp: [-68, -68, 44], step: 7 },
+    gate:         { label: 'Cửa giữ bóng (PETG)', mat: 'print3d', dim: '170 × 5 × 41 mm', exp: [0, -82, 56], step: 7 },
 
-    side_guard_l: { label: 'Tấm chắn hông trái (Formex thêm)', mat: 'formex3', dim: '100 × 45 × 3 mm', exp: [-64, 0, -8], step: 8, extra: true },
-    side_guard_r: { label: 'Tấm chắn hông phải (Formex thêm)', mat: 'formex3', dim: '100 × 45 × 3 mm', exp: [64, 0, -8], step: 8, extra: true },
-    rear_bumper:  { label: 'Cản sau / Bảng số đội (Formex thêm)', mat: 'formex3', dim: '224 × 38 × 3 mm', exp: [0, 68, 44], step: 8, extra: true },
-
-    battery:      { label: 'Đế 2 pin 18650 nối tiếp (7,4 V)', mat: 'elec', dim: '77 × 41 × 21 mm', exp: [0, 26, 62], step: 9 },
-    board:        { label: 'Mạch ThingBot C3 (ESP32-C3)', mat: 'elec', dim: '80 × 55 × 18 mm', exp: [0, -14, 64], step: 9 },
-    receiver:     { label: 'Receiver tay PS2 không dây', mat: 'elec', dim: '20 × 30 × 15 mm', exp: [36, 12, 64], step: 9 },
-    power_switch: { label: 'Công tắc nguồn chính', mat: 'elec', dim: '15 × 21 × 22 mm', exp: [-44, 0, 56], step: 9 },
-
-    hood_riser_l: { label: 'Chân đỡ nắp che trái (Formex thêm)', mat: 'formex3', dim: '140 × 30 × 3 mm', exp: [-34, 0, 84], step: 10, extra: true },
-    hood_riser_r: { label: 'Chân đỡ nắp che phải (Formex thêm)', mat: 'formex3', dim: '140 × 30 × 3 mm', exp: [34, 0, 84], step: 10, extra: true },
-    hood_top:     { label: 'Nắp bảo vệ mạch & pin (Formex thêm)', mat: 'formex3', dim: '168 × 140 × 3 mm', exp: [0, 0, 120], step: 10, extra: true },
+    board:        { label: 'Mạch ThingBot C3 (gọn phía sau)', mat: 'elec', dim: '80 × 55 × 18 mm', exp: [-8, 48, 56], step: 8 },
+    battery:      { label: 'Đế 2 pin 18650 nối tiếp (7,4 V)', mat: 'elec', dim: '64 × 48 × 22 mm', exp: [44, 52, 56], step: 8 },
+    receiver:     { label: 'Receiver tay PS2 không dây', mat: 'elec', dim: '42 × 32 × 15 mm', exp: [-48, 48, 52], step: 8 },
+    power_switch: { label: 'Công tắc nguồn chính', mat: 'elec', dim: '22 × 15 × 20 mm', exp: [-52, 62, 52], step: 8 },
   };
 
   const MAT_LABELS = {
-    formex5: 'Formex 5 mm (CNC)',
+    formex5: 'Formex 5 mm (CNC / cắt tay)',
     formex3: 'Formex 3 mm (CNC / cắt tay)',
     print3d: 'In 3D (PLA / PETG)',
     elec:    'Điện tử & Cơ khí mua ngoài',
@@ -63,54 +53,60 @@
 
   const ASSEMBLY_STEPS = [
     {
-      title: 'Bước 1 — Khung sàn & tấm đỡ Formex 5 mm',
-      desc: 'Cắt tấm Formex 5 mm gồm sàn robot (224×249 mm), 2 tấm đỡ roller ở mũi và kệ servo MG996R. Kiểm tra lỗ luồn trục roller và lỗ trục cửa trên 2 tấm đỡ.',
-      cam: [1.1, 0.9, 1.35],
+      title: 'Bước 1 — Ghép sàn chính & 2 vách hông Formex 5 mm',
+      desc: 'Cắt 4 tấm Formex 5 mm gồm sàn chính (216×230 mm), 2 vách hông (219×82 mm) và kệ servo. Dán 2 vách hông lên mặt trên sàn để tạo khung hộc chứa bóng hở nóc thoáng rộng.',
+      tip: 'Cả 2 vách hông đều đặt ở trên sàn (không thòng xuống gầm), giúp gầm robot thoáng tới 18 mm không bao giờ cạ thảm sân.',
+      tools: 'Keo 502 / keo nến, thước ke vuông 90°',
+      cam: [1.15, 0.85, 1.38],
     },
     {
       title: 'Bước 2 — Bắt 4 giá motor TT (in 3D PLA)',
       desc: 'Bắt 4 giá motor in 3D xuống mặt dưới sàn Formex 5 mm bằng vít M3 tại 4 góc đối xứng.',
-      cam: [1.05, -0.55, 1.45],
+      tip: 'Lót long đền mặt trên sàn để không bị lún Formex; khi cần sửa motor chỉ việc tháo vít M3.',
+      tools: '8 vít M3×12 + đai ốc + long đền',
+      cam: [1.05, -0.45, 1.45],
     },
     {
-      title: 'Bước 3 — Lắp 4 motor giảm tốc TT',
-      desc: 'Gắn 4 motor TT vào 4 giá motor, hướng trục đầu ra ra ngoài 2 bên hông robot. Luồn dây motor lên trên qua khe sàn.',
-      cam: [1.15, 0.45, 1.4],
+      title: 'Bước 3 — Lắp 4 motor giảm tốc TT vàng',
+      desc: 'Đặt 4 motor TT vào 4 giá dưới sàn, trục hướng ra 2 bên hông. Gầm dưới motor cách sàn sân 18 mm rất thoáng.',
+      tip: 'Bọc ống co nhiệt ở 2 chân đồng motor TT để dây không bị đứt khi chạy va chạm.',
+      tools: '8 vít M3×30 + đai ốc khóa',
+      cam: [1.15, 0.42, 1.4],
     },
     {
-      title: 'Bước 4 — Lắp 4 bánh Mecanum 60 mm theo hình chữ X',
-      desc: 'Trước trái & sau phải lắp bánh loại A; trước phải & sau trái lắp bánh loại B. Nhìn từ trên xuống, các con lăn chéo tạo thành chữ X thì robot mới chạy ngang chuẩn.',
-      cam: [0.05, 1.85, 0.45],
+      title: 'Bước 4 — Lắp 4 bánh Mecanum Ø60 mm hình chữ X',
+      desc: 'Trước trái & sau phải lắp bánh loại A; trước phải & sau trái lắp bánh loại B. Nhìn từ trên xuống, các con lăn chéo tạo thành chữ X.',
+      tip: 'Kiểm tra đúng chữ X để robot chạy ngang (strafe) mượt khi căn bóng.',
+      tools: '4 ốc bắt trục bánh TT',
+      cam: [0.05, 1.88, 0.4],
     },
     {
-      title: 'Bước 5 — Lắp roller dây thun & servo MG996R 360°',
-      desc: 'Luồn 4 sợi dây thun qua 2 đĩa roller (PLA), xỏ trục thép Ø4 mm dài 195 mm qua 2 tấm đỡ ở mũi. Gắn servo MG996R 360° lên kệ servo bên phải và nối khớp với trục roller.',
-      cam: [0.85, 0.55, -1.55],
+      title: 'Bước 5 — Lắp hộc bóng hở nóc (sàn dốc 6°) & dốc trượt 2 chiều',
+      desc: 'Dán vách ngăn sau (158×55 mm) và sàn hộc bóng Formex 3 mm (158×167 mm) nghiêng dốc 6° về phía mũi. Gắn dốc trượt 2 chiều màu cam (in 3D PLA) nối liền mũi hộc xuống cách sàn 14 mm.',
+      tip: 'Hộc chứa bóng hoàn toàn HỞ NÓC (158×167 mm): Human Player thò tay từ trên xuống lấy bóng cam hoặc thả bóng xanh vào đổi cực nhanh!',
+      tools: 'Keo 502 / keo nến, băng keo giấy giữ góc dốc 6°',
+      cam: [1.18, 0.55, -1.35],
     },
     {
-      title: 'Bước 6 — Lắp cửa giữ bóng (PETG) & servo SG90',
-      desc: 'Dán giá servo SG90 ra mặt ngoài tấm đỡ trái, luồn trục cửa giữ bóng qua 2 lỗ nhỏ ở đầu mũi. Chỉnh góc servo sao cho cửa dựng thẳng lúc mở và cách sàn sân ~6 mm lúc đóng.',
-      cam: [-0.95, 0.65, -1.45],
+      title: 'Bước 6 — Lắp roller dây thun ở trên & servo MG996R 360°',
+      desc: 'Luồn 4 sợi dây thun vào lõi roller, xỏ trục thép Ø4 mm qua 2 lỗ trên cao (Z = 80 mm) ở đầu 2 vách hông. Gắn servo MG996R 360° lên kệ phải và nối trục.',
+      tip: 'Roller đặt trên cao ngay phía trên dốc trượt: quay vào kéo bóng leo dốc lên hộc, quay ngược hỗ trợ bóng trượt dốc ra sạch 100%.',
+      tools: 'Trục thép Ø4×175 mm, 4 dây thun dài, vít M3',
+      cam: [0.95, 0.62, -1.48],
     },
     {
-      title: 'Bước 7 — Ghép hộp chứa bóng Formex 3 mm & dốc dẫn bóng',
-      desc: 'Dán 2 vách bên (243×55 mm) và tấm chặn sau (162×46 mm) dưới sàn. Kẹp sàn hộp bóng (162×205 mm) dốc 3° về phía mũi (mép trước cách sàn 2 mm), dán dốc dẫn bóng PLA ngay sau roller.',
-      cam: [1.05, -0.35, -1.45],
+      title: 'Bước 7 — Lắp cửa giữ bóng (PETG) & servo SG90',
+      desc: 'Gắn giá servo SG90 ra mặt ngoài vách trái, lắp cửa giữ bóng ngay mũi trước roller. Khi thả nút, cửa hạ xuống chặn bóng không trôi ra theo sàn dốc 6°.',
+      tip: 'Test góc 0° (mở dựng) và 155° (đóng giữ bóng) trước khi siết ốc tay servo SG90.',
+      tools: 'Vít nhỏ SG90, keo 502',
+      cam: [-1.02, 0.65, -1.42],
     },
     {
-      title: 'Bước 8 — Ốp chắn hông & cản sau Formex 3 mm (Bổ sung)',
-      desc: 'Dán 2 tấm chắn hông Formex 3 mm (100×45 mm) giữa bánh trước và bánh sau để che motor và chống kẹt bóng. Gắn cản sau / bảng số đội (224×38 mm) phía đuôi sàn.',
-      cam: [1.25, 0.65, 1.35],
-    },
-    {
-      title: 'Bước 9 — Lắp mạch ThingBot C3, pin 18650, receiver PS2 & công tắc',
-      desc: 'Gắn đế 2 pin 18650 nối tiếp (đo đủ 7–8,4 V), mạch ThingBot C3, receiver PS2 và công tắc nguồn lên mặt sàn. Đấu dây đúng theo sơ đồ trước khi đóng nắp.',
-      cam: [0.85, 1.15, 1.25],
-    },
-    {
-      title: 'Bước 10 — Đóng nắp Formex 3 mm bảo vệ mạch & hoàn thiện',
-      desc: 'Gắn 2 chân đỡ (140×30 mm) và nắp che mạch Formex 3 mm (168×140 mm, có cửa sổ quan sát hộp bóng phía trước). Nạp code PS2, kiểm tra chiều quay 4 bánh và test gom/nhả bóng!',
-      cam: [1.15, 0.85, 1.5],
+      title: 'Bước 8 — Lắp gọn mạch ThingBot C3, pin 18650 & PS2 phía sau',
+      desc: 'Đặt mạch ThingBot C3, đế 2 pin 18650 (7,4 V), receiver PS2 và công tắc gọn vào khoang sau vách ngăn. Không cần nắp che rườm rà — thay pin & nạp code trong 5 giây!',
+      tip: 'Cắm đúng chiều servo (Nâu = GND, Đỏ = 5V, Vàng = Tín hiệu) và kê cao robot khi thử code lần đầu.',
+      tools: 'Trụ đồng M3, dây rút, băng dính 2 mặt xốp',
+      cam: [0.95, 1.05, 1.32],
     },
   ];
 
@@ -148,47 +144,12 @@
     return promise;
   }
 
-  function makeBoxMesh(x0, x1, y0, y1, z0, z1, colorHex) {
-    const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
-    g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-    const m = new THREE.Mesh(
-      g,
-      new THREE.MeshStandardMaterial({ color: new THREE.Color(colorHex), roughness: 0.62, metalness: 0.04 })
-    );
-    return m;
-  }
-
-  function addExtraFormexParts(root, parts) {
-    // All dimensions in mm (robot Z-up coordinates), matching robot-base-formex-3mm.svg
-    const addSingle = (name, meshes) => {
-      const grp = new THREE.Group();
-      for (const m of meshes) {
-        m.userData.partName = name;
-        grp.add(m);
-      }
-      root.add(grp);
-      parts[name] = grp;
-    };
-
-    // 1. Side guards between front and rear wheels (100 x 45 x 3 mm)
-    addSingle('side_guard_l', [makeBoxMesh(-115, -112, -50, 50, 20, 65, '#3b5266')]);
-    addSingle('side_guard_r', [makeBoxMesh(112, 115, -50, 50, 20, 65, '#3b5266')]);
-
-    // 2. Rear bumper / team number plate (224 x 38 x 3 mm)
-    addSingle('rear_bumper', [makeBoxMesh(-112, 112, 122, 125, 65, 103, '#2f7d3a')]);
-
-    // 3. Electronics hood risers (140 x 30 x 3 mm)
-    addSingle('hood_riser_l', [makeBoxMesh(-84, -81, -45, 95, 65, 95, '#d9e3db')]);
-    addSingle('hood_riser_r', [makeBoxMesh(81, 84, -45, 95, 65, 95, '#d9e3db')]);
-
-    // 4. Electronics hood top plate (168 x 140 x 3 mm) with a front viewing/cable cutout (120 x 42 mm)
-    // Cutout spans X:[-60, 60], Y:[-27, 15]
-    addSingle('hood_top', [
-      makeBoxMesh(-84, 84, -45, -27, 95, 98, '#eef3ee'),   // front strip
-      makeBoxMesh(-84, 84, 15, 95, 95, 98, '#eef3ee'),     // back panel over battery & board
-      makeBoxMesh(-84, -60, -27, 15, 95, 98, '#eef3ee'),   // left frame strip
-      makeBoxMesh(60, 84, -27, 15, 95, 98, '#eef3ee'),     // right frame strip
-    ]);
+  // Exact surface Z(y) of floor -> front 2-way ramp -> 6-degree sloped open-top tray!
+  function rampSurfaceZ(y) {
+    if (y <= -160) return 0; // field mat
+    if (y <= -105) return 17 + ((y + 160) / 55) * 35; // front 2-way ramp: Z=17 -> 52 mm
+    if (y <= 60) return 52 + ((y + 105) / 165) * 17;  // sloped Formex 3mm tray floor: Z=52 -> 69 mm
+    return 69;
   }
 
   async function build(el) {
@@ -220,23 +181,33 @@
     const I = new Uint32Array(buf.buffer, V * 24, T3);
 
     const canvas = el.querySelector('canvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 
     const scene = new THREE.Scene();
     scene.background = bg();
 
     const root = new THREE.Group();
-    root.rotation.x = -Math.PI / 2; // model files are Z-up, Three.js is Y-up
+    root.rotation.x = -Math.PI / 2;
     scene.add(root);
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x6a7a6e, 0.82));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x6a7a6e, 0.85));
     const sun = new THREE.DirectionalLight(0xffffff, 0.78);
     sun.position.set(0.6, 1.1, 0.85);
     scene.add(sun);
-    const fill = new THREE.DirectionalLight(0xdff0e8, 0.32);
+    const fill = new THREE.DirectionalLight(0xdff0e8, 0.34);
     fill.position.set(-0.8, 0.4, -0.7);
     scene.add(fill);
+
+    // Ground plane in hero viewer so high ground clearance (18mm) is clearly visible!
+    if (isBaseRobot && !isAssembly) {
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(760, 760),
+        new THREE.MeshStandardMaterial({ color: 0xd0dcd0, roughness: 0.95, transparent: true, opacity: 0.4 })
+      );
+      floor.position.set(0, -40, -0.8);
+      root.add(floor);
+    }
 
     const parts = {};
     const allMeshes = [];
@@ -263,22 +234,9 @@
       allMeshes.push(m);
     }
 
-    if (isBaseRobot) {
-      addExtraFormexParts(root, parts);
-      for (const name of ['side_guard_l', 'side_guard_r', 'rear_bumper', 'hood_riser_l', 'hood_riser_r', 'hood_top']) {
-        parts[name].traverse(o => { if (o.isMesh) allMeshes.push(o); });
-      }
-    }
-
-    // Store base color & original positions
     const origPos = {};
     for (const [name, grp] of Object.entries(parts)) {
       origPos[name] = grp.position.clone();
-      grp.traverse(o => {
-        if (o.isMesh) {
-          o.userData.origColor = o.material.color.clone();
-        }
-      });
     }
 
     const [lo, hi] = meta.box;
@@ -290,12 +248,14 @@
     controls.enableDamping = true;
     controls.target.copy(target);
 
+    let need = true;
     const setCamDir = (dx, dy, dz) => {
       camera.position.set(target.x + size * dx, target.y + size * dy, target.z + size * dz);
       controls.target.copy(target);
       controls.update();
+      need = true;
     };
-    const home = () => setCamDir(1.15, 0.78, 1.52);
+    const home = () => setCamDir(1.18, 0.78, -1.48);
     home();
     root.updateMatrixWorld(true);
 
@@ -324,32 +284,103 @@
       });
     }
 
-    // Gate pivot
+    // Gate pivot (hinged at Y = -153.5, Z = 96, swings forward/down 155 deg to close front mouth)
     let gateP = null, gateOn = false, gateA = 0;
     if (isBaseRobot && parts.gate && !isAssembly) {
       gateP = new THREE.Group();
-      gateP.position.set(0, -167, 64);
+      gateP.position.set(0, -153.5, 96);
       root.add(gateP);
       root.remove(parts.gate);
-      parts.gate.position.set(0, 167, -64);
+      parts.gate.position.set(0, 153.5, -96);
       gateP.add(parts.gate);
-      gateP.userData.open = Math.PI;
+      gateP.userData.open = 155 * Math.PI / 180;
       gateP.userData.origPos = gateP.position.clone();
       origPos.gate = parts.gate.position.clone();
     }
 
-    // State
-    let spin = false;
+    // Live 3D Balls for Intake -> Hold (Human reachable!) -> Sloped-Ramp Discharge Simulation
+    const BALL_R = 19;
+    const ballGroup = new THREE.Group();
+    const balls = [];
+    if (isBaseRobot && !isAssembly) {
+      root.add(ballGroup);
+      ballGroup.visible = false;
+      const bGeo = new THREE.SphereGeometry(BALL_R, 20, 16);
+      const specs = [
+        { col: 0xff7b1c, x: -42, startY: -220, boxY: 32,  outY: -232, delay: 0.00 },
+        { col: 0x2fb84c, x:   0, startY: -235, boxY: 34,  outY: -248, delay: 0.14 },
+        { col: 0xff7b1c, x:  42, startY: -225, boxY: 30,  outY: -238, delay: 0.28 },
+        { col: 0x2fb84c, x: -40, startY: -272, boxY: -18, outY: -286, delay: 0.45 },
+        { col: 0xff7b1c, x:   2, startY: -286, boxY: -20, outY: -302, delay: 0.58 },
+        { col: 0x2fb84c, x:  40, startY: -276, boxY: -16, outY: -292, delay: 0.72 },
+      ];
+      for (const sp of specs) {
+        const bm = new THREE.Mesh(
+          bGeo,
+          new THREE.MeshStandardMaterial({ color: sp.col, roughness: 0.32, metalness: 0.05 })
+        );
+        ballGroup.add(bm);
+        balls.push({ mesh: bm, ...sp });
+      }
+    }
+
+    let spinDir = 0;
     let explodeVal = 0;
-    let extraFormexOn = true;
+    let xrayOn = false;
     let activeFilter = 'all';
-    let currentStep = 10;
+    let currentStep = 1;
     let showGhost = true;
+    let stepExploded = false;
     let stepAnimT = 1;
     let autoPlayTimer = null;
     let selectedPart = null;
-    let need = true;
     let last = 0;
+
+    let demoActive = false;
+    let demoT = 0;
+    const statusPill = el.querySelector('.demo-status');
+
+    function updateBallDemo(t) {
+      ballGroup.visible = true;
+      let label = '';
+      if (t < 3.4) {
+        gateOn = false;
+        spinDir = 1;
+        label = '1/3 • GOM BÓNG (R1): Roller đặt trên kéo bóng leo dốc cam vào hộc Formex hở nóc';
+        for (const b of balls) {
+          const p = Math.max(0, Math.min(1, (t - b.delay * 1.7) / 1.9));
+          const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          const y = b.startY + (b.boxY - b.startY) * ease;
+          b.mesh.position.set(b.x, y, rampSurfaceZ(y) + BALL_R);
+        }
+      } else if (t < 5.3) {
+        gateOn = true;
+        spinDir = 0;
+        label = '2/3 • GIỮ BÓNG & HUMAN ĐỔI BÓNG: Cửa hạ giữ bóng; hộc hở nóc để Human thò tay lấy/đổi trực tiếp!';
+        for (const b of balls) {
+          b.mesh.position.set(b.x, b.boxY, rampSurfaceZ(b.boxY) + BALL_R);
+        }
+      } else if (t < 9.0) {
+        gateOn = false;
+        spinDir = -1;
+        label = '3/3 • NHẢ BÓNG TRƯỢT DỐC (R2): Cửa dựng lên → bóng tự trượt theo sàn dốc 6° & dốc mũi ra ngoài';
+        const dt3 = t - 5.3;
+        for (const b of balls) {
+          const revDelay = (0.75 - b.delay) * 1.1;
+          const p = Math.max(0, Math.min(1, (dt3 - revDelay) / 2.2));
+          const ease = p * p * (3 - 2 * p);
+          const y = b.boxY + (b.outY - b.boxY) * ease;
+          b.mesh.position.set(b.x, y, rampSurfaceZ(y) + BALL_R);
+        }
+      } else {
+        demoT = 0;
+      }
+      if (statusPill) {
+        statusPill.hidden = false;
+        statusPill.textContent = label;
+      }
+      need = true;
+    }
 
     function applyExplode(val) {
       explodeVal = val;
@@ -364,7 +395,6 @@
             gateP.userData.origPos.z + ez * val
           );
         } else if (['roller', 'bands', 'roller_axle'].includes(name) && spinners.length) {
-          // Move spinner pivot once
           if (name === 'roller') {
             const p = spinners[0][0];
             p.position.set(
@@ -380,6 +410,8 @@
       }
       need = true;
     }
+
+    const XRAY_HIDE = new Set(['plate_l', 'wheel_fl', 'wheel_bl', 'gate_servo', 'gate_bracket']);
 
     function applyVisuals() {
       if (!isBaseRobot) return;
@@ -402,7 +434,7 @@
           } else if (st === currentStep) {
             grp.visible = true;
             const ease = 1 - Math.pow(1 - Math.min(1, stepAnimT), 3);
-            const k = (1 - ease) * 0.9;
+            const k = stepExploded ? (0.15 + 0.95 * ease) : (1 - ease) * 0.95;
             const [ex, ey, ez] = info.exp;
             const op = origPos[name];
             grp.position.set(op.x + ex * k, op.y + ey * k, op.z + ez * k);
@@ -419,27 +451,27 @@
             grp.traverse(o => {
               if (!o.isMesh) return;
               o.material.transparent = true;
-              o.material.opacity = 0.12;
+              o.material.opacity = 0.11;
               o.material.depthWrite = false;
               o.material.emissive.setHex(0x000000);
             });
           }
         } else {
-          if (info.extra && !extraFormexOn) {
-            grp.visible = false;
-            continue;
-          }
           grp.visible = true;
-          const match = activeFilter === 'all' || info.mat === activeFilter;
+          const matchFilter = activeFilter === 'all' || info.mat === activeFilter;
+          const dimByXray = xrayOn && XRAY_HIDE.has(name);
+          const solid = matchFilter && !dimByXray;
           grp.traverse(o => {
             if (!o.isMesh) return;
-            o.material.transparent = !match;
-            o.material.opacity = match ? 1 : 0.14;
-            o.material.depthWrite = match;
+            o.material.transparent = !solid;
+            o.material.opacity = solid ? 1 : (dimByXray ? 0.14 : 0.15);
+            o.material.depthWrite = solid;
             if (selectedPart === name) {
               o.material.emissive.setHex(0x552200);
-            } else if (activeFilter !== 'all' && match) {
+            } else if (activeFilter !== 'all' && matchFilter) {
               o.material.emissive.setHex(0x1f2d1a);
+            } else if (xrayOn && (name === 'tray_floor' || name === 'ramp')) {
+              o.material.emissive.setHex(0x3a1c00);
             } else {
               o.material.emissive.setHex(0x000000);
             }
@@ -449,20 +481,18 @@
       need = true;
     }
 
-    // Inspector badge
+    // Click-to-inspect part badge
     const badge = el.querySelector('.part-badge');
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let downPos = null;
 
-    canvas.addEventListener('pointerdown', e => {
-      downPos = [e.clientX, e.clientY];
-    });
+    canvas.addEventListener('pointerdown', e => { downPos = [e.clientX, e.clientY]; });
     canvas.addEventListener('pointerup', e => {
       if (!isBaseRobot || !downPos) return;
       const dist = Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]);
       downPos = null;
-      if (dist > 6) return; // was dragging
+      if (dist > 6) return;
       const rect = canvas.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -484,7 +514,6 @@
       applyVisuals();
     });
 
-    // Resize & render loop
     const fit = () => {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w || !h) return;
@@ -500,14 +529,18 @@
     const loop = t => {
       const dt = Math.min(0.05, (t - last) / 1000 || 0);
       last = t;
-      if (spin) {
-        for (const [p, s] of spinners) p.rotation.x += s * dt * 14;
+      if (demoActive) {
+        demoT += dt;
+        updateBallDemo(demoT);
+      }
+      if (spinDir !== 0) {
+        for (const [p, s] of spinners) p.rotation.x += s * spinDir * dt * 15;
         need = true;
       }
       if (gateP) {
-        const tg = gateOn ? (gateP.userData.open || Math.PI) : 0;
+        const tg = gateOn ? gateP.userData.open : 0;
         if (Math.abs(tg - gateA) > 1e-3) {
-          gateA += Math.sign(tg - gateA) * Math.min(Math.abs(tg - gateA), dt * 5);
+          gateA += Math.sign(tg - gateA) * Math.min(Math.abs(tg - gateA), dt * 6);
           gateP.rotation.x = gateA;
           need = true;
         }
@@ -526,7 +559,6 @@
     requestAnimationFrame(loop);
     if (msg) msg.remove();
 
-    // Wire up controls
     const expSlider = el.querySelector('input[data-act="explode"]');
     if (expSlider) {
       expSlider.addEventListener('input', () => applyExplode(+expSlider.value / 100));
@@ -543,22 +575,45 @@
         if (badge) badge.hidden = true;
         applyVisuals();
       }
+      if (a === 'demo-balls') {
+        demoActive = !demoActive;
+        if (demoActive) {
+          demoT = 0;
+          xrayOn = true;
+          const xb = el.querySelector('button[data-act="xray"]');
+          if (xb) { xb.classList.add('active'); xb.textContent = 'Tắt mặt cắt X-Ray'; }
+          setCamDir(-1.32, 0.52, -1.15);
+          b.textContent = '⏹ Dừng demo bóng';
+          b.classList.add('active');
+          applyVisuals();
+        } else {
+          ballGroup.visible = false;
+          spinDir = 0;
+          gateOn = false;
+          if (statusPill) statusPill.hidden = true;
+          b.textContent = '▶ Demo gom & nhả bóng';
+          b.classList.remove('active');
+          need = true;
+        }
+      }
+      if (a === 'xray') {
+        xrayOn = !xrayOn;
+        b.textContent = xrayOn ? 'Tắt mặt cắt X-Ray' : 'Mặt cắt xem dốc';
+        b.classList.toggle('active', xrayOn);
+        applyVisuals();
+      }
       if (a === 'spin') {
-        spin = !spin;
-        b.textContent = spin ? 'Dừng roller' : 'Bật roller';
-        b.classList.toggle('active', spin);
+        demoActive = false;
+        spinDir = spinDir === 0 ? 1 : 0;
+        b.textContent = spinDir ? 'Dừng roller' : 'Bật roller';
+        b.classList.toggle('active', !!spinDir);
       }
       if (a === 'gate') {
+        demoActive = false;
         gateOn = !gateOn;
         const L = b.dataset.labels ? b.dataset.labels.split('|') : ['Hạ cửa giữ bóng', 'Dựng cửa lên'];
         b.textContent = gateOn ? L[1] : L[0];
         b.classList.toggle('active', gateOn);
-      }
-      if (a === 'formex-extra') {
-        extraFormexOn = !extraFormexOn;
-        b.textContent = extraFormexOn ? 'Ẩn ốp Formex thêm' : 'Hiện ốp Formex thêm';
-        b.classList.toggle('active', extraFormexOn);
-        applyVisuals();
       }
       if (a === 'filter') {
         activeFilter = b.dataset.val;
@@ -571,13 +626,25 @@
         b.classList.toggle('active', showGhost);
         applyVisuals();
       }
+      if (a === 'toggle-explode-step') {
+        stepExploded = !stepExploded;
+        stepAnimT = 0;
+        b.textContent = stepExploded ? '🧲 Lắp vào vị trí' : '↔ Tách rời bước này';
+        b.classList.toggle('active', stepExploded);
+        applyVisuals();
+      }
     });
 
-    // Expose assembly API for the page's step UI
     if (isAssembly) {
-      const setStep = (s, moveCam = true) => {
+      const setStep = (s, moveCam = true, exploded = false) => {
         currentStep = Math.max(1, Math.min(ASSEMBLY_STEPS.length, s));
+        stepExploded = exploded;
         stepAnimT = 0;
+        const eb = el.querySelector('button[data-act="toggle-explode-step"]');
+        if (eb) {
+          eb.textContent = stepExploded ? '🧲 Lắp vào vị trí' : '↔ Tách rời bước này';
+          eb.classList.toggle('active', stepExploded);
+        }
         if (moveCam) {
           const [dx, dy, dz] = ASSEMBLY_STEPS[currentStep - 1].cam;
           setCamDir(dx, dy, dz);
@@ -585,31 +652,53 @@
         applyVisuals();
         el.dispatchEvent(new CustomEvent('assembly-step', { detail: { step: currentStep } }));
       };
+      const stopAuto = () => {
+        if (autoPlayTimer) { clearInterval(autoPlayTimer); autoPlayTimer = null; }
+      };
       el._assembly = {
         setStep,
         getStep: () => currentStep,
-        toggleAuto: btn => {
+        setAnimFrame: (step, animT, exploded, camDir) => {
+          currentStep = step;
+          stepAnimT = animT;
+          stepExploded = exploded;
+          if (camDir) setCamDir(camDir[0], camDir[1], camDir[2]);
+          applyVisuals();
+          renderer.render(scene, camera);
+        },
+        toggleAuto: (btn, dir = 1) => {
           if (autoPlayTimer) {
-            clearInterval(autoPlayTimer);
-            autoPlayTimer = null;
-            if (btn) btn.textContent = '▶ Tự chạy lắp ráp';
+            stopAuto();
+            if (btn) btn.textContent = dir > 0 ? '▶ Tự lắp (1→8)' : '◀ Tự tháo (8→1)';
             return;
           }
-          if (currentStep >= ASSEMBLY_STEPS.length) setStep(1);
-          if (btn) btn.textContent = '⏸ Dừng tự chạy';
+          if (dir > 0 && currentStep >= ASSEMBLY_STEPS.length) setStep(1);
+          if (dir < 0 && currentStep <= 1) setStep(ASSEMBLY_STEPS.length);
+          if (btn) btn.textContent = '⏸ Dừng';
           autoPlayTimer = setInterval(() => {
-            if (currentStep >= ASSEMBLY_STEPS.length) {
-              clearInterval(autoPlayTimer);
-              autoPlayTimer = null;
-              if (btn) btn.textContent = '▶ Tự chạy lắp ráp';
+            const next = currentStep + dir;
+            if (next < 1 || next > ASSEMBLY_STEPS.length) {
+              stopAuto();
+              if (btn) btn.textContent = dir > 0 ? '▶ Tự lắp (1→8)' : '◀ Tự tháo (8→1)';
             } else {
-              setStep(currentStep + 1);
+              setStep(next, true, dir < 0);
             }
-          }, 2600);
+          }, 2400);
         },
       };
-      setStep(1, true);
+      setStep(1, true, false);
     } else {
+      el._hero = {
+        setDemoFrame: (t, xray, camDir) => {
+          xrayOn = xray;
+          if (camDir) setCamDir(camDir[0], camDir[1], camDir[2]);
+          updateBallDemo(t);
+          if (gateP) gateP.rotation.x = gateOn ? gateP.userData.open : 0;
+          for (const [p, s] of spinners) p.rotation.x = s * spinDir * t * 14;
+          applyVisuals();
+          renderer.render(scene, camera);
+        },
+      };
       applyVisuals();
     }
 

@@ -403,8 +403,9 @@ summary{cursor:pointer;font-weight:600}
     spawnBalls();
     const st = START[alliance];
     rx = st[0]; ry = st[1]; rYaw = 0; vFwd = 0; vStrafe = 0; vTurn = 0;
-    hp.position.copy(V(st[0], -HALF - 260, 0));
-    hp.rotation.y = Math.PI;
+    // Stand neatly beside the Supply Zone corner (NEVER blocking the follow-camera behind the robot!)
+    hp.position.copy(V(st[0] + (alliance === 'red' ? -460 : 460), -HALF - 240, 0));
+    hp.rotation.y = alliance === 'red' ? Math.PI * 0.78 : -Math.PI * 0.78;
     humanOrange = mode === 'free' ? 20 : 0;
     humanGreen = mode === 'free' ? 20 : 0;
     fireOrange = 0; mountGreen = 0; badBalls = 0; score = 0; settleLeft = 0; dischargeCd = 0;

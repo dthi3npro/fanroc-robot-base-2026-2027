@@ -284,16 +284,17 @@
       });
     }
 
-    // Gate pivot (hinged at Y = -153.5, Z = 96, swings forward/down 155 deg to close front mouth)
-    let gateP = null, gateOn = false, gateA = 0;
+    // Gate pivot (concentric with SG90 shaft at Y = -153, Z = 96)
+    // Drawn CLOSED (hanging vertical Z=36..96). Swings FORWARD & UP (-160 deg) to OPEN cleanly away from roller!
+    let gateP = null, gateOpen = false, gateA = 0;
     if (isBaseRobot && parts.gate && !isAssembly) {
       gateP = new THREE.Group();
-      gateP.position.set(0, -153.5, 96);
+      gateP.position.set(0, -153, 96);
       root.add(gateP);
       root.remove(parts.gate);
-      parts.gate.position.set(0, 153.5, -96);
+      parts.gate.position.set(0, 153, -96);
       gateP.add(parts.gate);
-      gateP.userData.open = 155 * Math.PI / 180;
+      gateP.userData.openAngle = -160 * Math.PI / 180;
       gateP.userData.origPos = gateP.position.clone();
       origPos.gate = parts.gate.position.clone();
     }
@@ -344,9 +345,9 @@
       ballGroup.visible = true;
       let label = '';
       if (t < 3.4) {
-        gateOn = false;
+        gateOpen = true;
         spinDir = 1;
-        label = '1/3 • GOM BÓNG (R1): Roller đặt trên kéo bóng leo dốc cam vào hộc Formex hở nóc';
+        label = '1/3 • GOM BÓNG (R1): Cửa SG90 mở dựng lên, roller MG996R quay ~50 vòng/phút kéo bóng lên dốc';
         for (const b of balls) {
           const p = Math.max(0, Math.min(1, (t - b.delay * 1.7) / 1.9));
           const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
@@ -354,14 +355,14 @@
           b.mesh.position.set(b.x, y, rampSurfaceZ(y) + BALL_R);
         }
       } else if (t < 5.3) {
-        gateOn = true;
+        gateOpen = false;
         spinDir = 0;
-        label = '2/3 • GIỮ BÓNG & HUMAN ĐỔI BÓNG: Cửa hạ giữ bóng; hộc hở nóc để Human thò tay lấy/đổi trực tiếp!';
+        label = '2/3 • GIỮ BÓNG & HUMAN ĐỔI BÓNG: Cửa hạ xuống chắn mũi; hộc hở nóc để Human thò tay lấy/đổi trực tiếp!';
         for (const b of balls) {
           b.mesh.position.set(b.x, b.boxY, rampSurfaceZ(b.boxY) + BALL_R);
         }
       } else if (t < 9.0) {
-        gateOn = false;
+        gateOpen = true;
         spinDir = -1;
         label = '3/3 • NHẢ BÓNG TRƯỢT DỐC (R2): Cửa dựng lên → bóng tự trượt theo sàn dốc 6° & dốc mũi ra ngoài';
         const dt3 = t - 5.3;
@@ -534,13 +535,13 @@
         updateBallDemo(demoT);
       }
       if (spinDir !== 0) {
-        for (const [p, s] of spinners) p.rotation.x += s * spinDir * dt * 15;
+        for (const [p, s] of spinners) p.rotation.x += s * spinDir * dt * 5.2; // realistic ~50 RPM MG996R 360
         need = true;
       }
       if (gateP) {
-        const tg = gateOn ? gateP.userData.open : 0;
+        const tg = gateOpen ? gateP.userData.openAngle : 0;
         if (Math.abs(tg - gateA) > 1e-3) {
-          gateA += Math.sign(tg - gateA) * Math.min(Math.abs(tg - gateA), dt * 6);
+          gateA += Math.sign(tg - gateA) * Math.min(Math.abs(tg - gateA), dt * 2.6); // realistic smooth SG90 speed
           gateP.rotation.x = gateA;
           need = true;
         }
@@ -589,7 +590,7 @@
         } else {
           ballGroup.visible = false;
           spinDir = 0;
-          gateOn = false;
+          gateOpen = false;
           if (statusPill) statusPill.hidden = true;
           b.textContent = '▶ Demo gom & nhả bóng';
           b.classList.remove('active');
@@ -610,10 +611,10 @@
       }
       if (a === 'gate') {
         demoActive = false;
-        gateOn = !gateOn;
-        const L = b.dataset.labels ? b.dataset.labels.split('|') : ['Hạ cửa giữ bóng', 'Dựng cửa lên'];
-        b.textContent = gateOn ? L[1] : L[0];
-        b.classList.toggle('active', gateOn);
+        gateOpen = !gateOpen;
+        const L = b.dataset.labels ? b.dataset.labels.split('|') : ['Mở cửa (dựng lên)', 'Đóng cửa giữ bóng'];
+        b.textContent = gateOpen ? L[1] : L[0];
+        b.classList.toggle('active', gateOpen);
       }
       if (a === 'filter') {
         activeFilter = b.dataset.val;
@@ -693,8 +694,8 @@
           xrayOn = xray;
           if (camDir) setCamDir(camDir[0], camDir[1], camDir[2]);
           updateBallDemo(t);
-          if (gateP) gateP.rotation.x = gateOn ? gateP.userData.open : 0;
-          for (const [p, s] of spinners) p.rotation.x = s * spinDir * t * 14;
+          if (gateP) gateP.rotation.x = gateOpen ? gateP.userData.openAngle : 0;
+          for (const [p, s] of spinners) p.rotation.x = s * spinDir * t * 5.2;
           applyVisuals();
           renderer.render(scene, camera);
         },

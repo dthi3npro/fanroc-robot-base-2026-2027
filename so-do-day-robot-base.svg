@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="Inter, Arial, sans-serif" font-size="15">
+<rect width="900" height="560" fill="#ffffff"/>
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1c1f26">Sơ đồ dây robot base FAnRoC (4 bánh mecanum, roller dây thun, cửa giữ bóng)</text>
+<text x="24" y="60" fill="#8a4b00">Cổng motor M1–M4 và chân PS2 là giả định: kiểm tra lại sơ đồ ThingBot trước khi nối</text>
+<rect x="330" y="200" width="240" height="160" rx="10" fill="#1f6f3f"/><text x="450" y="270" text-anchor="middle" fill="#fff" font-size="20" font-weight="700">ThingBot</text><text x="450" y="295" text-anchor="middle" fill="#dfeee3">ESP32-C3</text>
+<g fill="#e8edf2" stroke="#4d5753"><rect x="40" y="100" width="210" height="50" rx="6"/><rect x="40" y="170" width="210" height="50" rx="6"/><rect x="40" y="340" width="210" height="50" rx="6"/><rect x="40" y="410" width="210" height="50" rx="6"/></g>
+<g fill="#1c1f26"><text x="55" y="130">TT trước trái (bánh A)</text><text x="55" y="200">TT trước phải (bánh B)</text><text x="55" y="370">TT sau trái (bánh B)</text><text x="55" y="440">TT sau phải (bánh A)</text></g>
+<g stroke="#c0392b" stroke-width="3" fill="none"><path d="M250 125 H300 V230 H330"/><path d="M250 195 H290 V255 H330"/><path d="M250 365 H290 V305 H330"/><path d="M250 435 H300 V330 H330"/></g>
+<g fill="#c0392b" font-weight="700"><text x="305" y="222">M1</text><text x="295" y="250">M2</text><text x="295" y="300">M3</text><text x="305" y="350">M4</text></g>
+<rect x="650" y="110" width="220" height="50" rx="6" fill="#e8edf2" stroke="#4d5753"/><text x="665" y="140" fill="#1c1f26">MG996R 360 quay roller</text>
+<path d="M650 135 H610 V230 H570" stroke="#e08a00" stroke-width="3" fill="none"/><text x="590" y="222" fill="#e08a00" font-weight="700">S1</text>
+<rect x="650" y="180" width="220" height="50" rx="6" fill="#e8edf2" stroke="#4d5753"/><text x="665" y="210" fill="#1c1f26">SG90 cửa giữ bóng</text>
+<path d="M650 205 H600 V255 H570" stroke="#e08a00" stroke-width="3" fill="none"/><text x="578" y="248" fill="#e08a00" font-weight="700">S2</text>
+<rect x="650" y="270" width="220" height="50" rx="6" fill="#e8edf2" stroke="#4d5753"/><text x="665" y="300" fill="#1c1f26">Receiver PS2</text>
+<path d="M650 295 H570" stroke="#2b5fd9" stroke-width="3"/><text x="585" y="288" fill="#2b5fd9">đầu PS2 6 chân</text>
+<rect x="650" y="390" width="220" height="50" rx="6" fill="#e8edf2" stroke="#4d5753"/><text x="665" y="420" fill="#1c1f26">2 pin 18650 nối tiếp (7,4 V)</text>
+<path d="M650 415 H610 V340 H570" stroke="#1c1f26" stroke-width="3" fill="none"/><text x="585" y="385" fill="#1c1f26">qua công tắc, vào 5–9 V</text>
+<text x="24" y="520" fill="#4d5753">Servo cắm đúng chiều: GND (nâu) – 5V (đỏ) – tín hiệu (vàng). Thử từng motor khi kê robot lên, bánh nào quay ngược thì đổi dấu M_DIR.</text>
+</svg>

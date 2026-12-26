@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot base FAnRoC 2026–2027 — Bản 3D, Lắp ráp & File cắt Formex</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23266d32'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='white'>🤖</text></svg>">
+<meta name="description" content="Robot base mùa FAnRoC 2026–2027: khung Formex 5mm & 3mm đầy đủ, 4 bánh mecanum, roller dây thun, cửa giữ bóng servo, hướng dẫn lắp ráp 3D 10 bước, file cắt CNC Formex, STL in 3D, code PS2 và sân 3D.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1410);
+  --ink:light-dark(#14181a,#eef2ee);
+  --mute:light-dark(#4d5753,#a9b4ad);
+  --field:#266d32;
+  --field-dark:#1c5226;
+  --field2:light-dark(#eef6ed,#152219);
+  --acc:#ff6a2b;
+  --acc-hover:#e6581b;
+  --line:light-dark(#d8e3da,#29392e);
+  --card:light-dark(#f6f9f5,#152019);
+  --chip-f5:#2f7d3a;
+  --chip-f3:#2b6cb0;
+  --chip-3d:#d97706;
+  --chip-el:#6d28d9;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:68px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.12;margin:0}
+h1{font-size:clamp(30px,4.6vw,50px)}
+h2{font-size:clamp(24px,3.2vw,36px)}
+h3{font-size:19px}
+p{margin:.6em 0;max-width:72ch}
+a{color:inherit}
+
+.band{padding-block:clamp(28px,4vw,58px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1260px;margin:0 auto}
+
+header.band{background:linear-gradient(135deg,var(--field),var(--field-dark));color:#fff;padding-bottom:26px}
+header p{color:#e2f3e0;font-size:16.5px}
+header .top-row{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-start;justify-content:space-between}
+.theme-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:8px 14px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:40px}
+.theme-btn:hover{background:rgba(255,255,255,.26)}
+.figs{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:16px}
+.figs div b{display:block;font:700 28px "Space Grotesk",sans-serif;color:#fff}
+.figs div span{font-size:13.5px;color:#cde8ca}
+
+nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+nav .scroll{display:flex;gap:6px;padding:8px max(4vw,16px);overflow-x:auto;max-width:1260px;margin:0 auto}
+nav a{flex:none;text-decoration:none;font-weight:600;font-size:14.5px;padding:9px 14px;border-radius:999px;min-height:40px;display:flex;align-items:center;transition:background .15s}
+nav a:hover,nav a:focus-visible{background:var(--field2);outline:none}
+
+.lead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 36px;align-items:start}
+@media(max-width:800px){.lead{grid-template-columns:minmax(0,1fr)}}
+.alt{background:var(--field2)}
+ul.facts{margin:.4em 0;padding-left:1.15em}
+ul.facts li{margin:.3em 0}
+.acc{color:var(--acc);font-weight:600}
+.note{font-size:14px;color:var(--mute)}
+
+/* 3D Viewer */
+.viewer{position:relative;margin-top:16px;height:68vh;min-height:430px;max-height:740px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:light-dark(#edf3ed,#162019)}
+.viewer canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.viewer canvas:active{cursor:grabbing}
+.vmsg{position:absolute;inset:0;margin:0;display:grid;place-items:center;color:var(--mute);pointer-events:none;font-weight:500}
+.vtop{position:absolute;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;pointer-events:none}
+.vtop > *{pointer-events:auto}
+.filter-row{display:flex;flex-wrap:wrap;gap:6px}
+.vbar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.part-badge{background:light-dark(#ffffffeb,#111a14eb);border:1px solid var(--acc);border-radius:12px;padding:8px 14px;box-shadow:0 6px 20px rgba(0,0,0,.14);max-width:340px}
+.part-badge strong{display:block;font-size:14.5px;color:var(--ink)}
+.part-badge span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+
+button,.btn{font:600 14px Inter,sans-serif;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--acc);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;transition:transform .08s,background .15s}
+button:hover,.btn:hover{background:var(--acc-hover)}
+button:active,.btn:active{transform:scale(.98)}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.ghost{background:light-dark(#ffffffdf,#101913df);color:var(--ink);border:1px solid var(--line)}
+.ghost:hover{background:light-dark(#ffffff,#1b2b20)}
+.ghost.active{background:var(--field);color:#fff;border-color:var(--field)}
+.pill-btn{min-height:34px;padding:0 12px;font-size:13px}
+.sl{display:flex;align-items:center;gap:8px;background:light-dark(#ffffffdf,#101913df);border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:40px;font-weight:600;font-size:13.5px}
+.sl input{width:110px;accent-color:var(--acc)}
+
+/* Assembly 10-step layout */
+.asm-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.95fr);gap:18px;margin-top:16px;align-items:start}
+@media(max-width:960px){.asm-grid{grid-template-columns:minmax(0,1fr)}}
+.asm-viewer{margin-top:0;height:600px;min-height:420px}
+.asm-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;max-height:600px}
+.asm-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:12px}
+.asm-step-title{font-family:"Space Grotesk",sans-serif;font-size:18px;font-weight:700;color:var(--ink)}
+.asm-step-desc{font-size:14.5px;color:var(--mute);margin:0}
+.asm-parts-added{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;color:#fff}
+.chip.formex5{background:var(--chip-f5)}
+.chip.formex3{background:var(--chip-f3)}
+.chip.print3d{background:var(--chip-3d)}
+.chip.elec{background:var(--chip-el)}
+.step-list{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+.step-item{text-align:left;width:100%;min-height:0;padding:10px 12px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);display:flex;align-items:center;gap:10px;font-weight:500;font-size:13.5px;justify-content:flex-start}
+.step-item:hover{background:var(--field2)}
+.step-item.active{background:var(--field);color:#fff;border-color:var(--field);font-weight:600}
+.step-num{flex:none;width:24px;height:24px;border-radius:999px;background:var(--field2);color:var(--ink);display:grid;place-items:center;font-size:12px;font-weight:700}
+.step-item.active .step-num{background:rgba(255,255,255,.22);color:#fff}
+
+/* Formex & Wiring previews */
+.sheet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:18px}
+.sheet-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.sheet-preview{background:#ffffff;border:1px solid var(--line);border-radius:12px;padding:12px;overflow:hidden}
+.sheet-preview svg,.sheet-preview img{width:100%;height:auto;display:block}
+.part-mini-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.part-mini-table th,.part-mini-table td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.wiring-box{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.wiring-box img{width:100%;max-width:960px;margin:10px auto 0;display:block;border-radius:10px;border:1px solid var(--line);background:#fff}
+
+/* Downloads & BOM */
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px;margin-top:16px}
+.dl-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+.dl-card b{font-size:16px}
+table{border-collapse:collapse;width:100%;margin-top:10px}
+td,th{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.bom-check{width:18px;height:18px;accent-color:var(--field);cursor:pointer}
+tr.done td{opacity:.55;text-decoration:line-through}
+footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:640px){table{font-size:13px}.asm-panel{max-height:none}}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+  <div class="top-row">
+    <div>
+      <h1>Robot base FAnRoC 2026–2027</h1>
+      <p>Thiết kế robot base hoàn chỉnh cho các trường: khung <strong>Formex 5 mm &amp; 3 mm</strong> đầy đủ (kèm ốp chắn hông, cản sau, nắp che mạch), 4 bánh mecanum chạy ngang, roller dây thun gom bóng vào gầm, cửa servo SG90 giữ bóng, bản lắp ráp 3D 10 bước, file cắt CNC, file in 3D STL và code tay PS2.</p>
+    </div>
+    <button type="button" class="theme-btn" id="themeBtn">🌗 Giao diện</button>
+  </div>
+  <div class="figs">
+    <div><b>285 × 298 × 122</b><span>mm, vừa khít hộp 300×300×500</span></div>
+    <div><b>14 chi tiết</b><span>Formex 5mm (4) &amp; 3mm (10)</span></div>
+    <div><b>10 bước</b><span>bản lắp ráp 3D tương tác</span></div>
+    <div><b>5 file STL</b><span>in 3D sẵn sàng tải về</span></div>
+  </div>
+</div></header>
+
+<nav aria-label="Điều hướng"><div class="scroll">
+  <a href="#robot">Robot 3D</a>
+  <a href="#lap">Bản lắp ráp 3D</a>
+  <a href="#formex">Bản cắt Formex &amp; Dây</a>
+  <a href="#choi">Cách chơi &amp; PS2</a>
+  <a href="#san">Sân 3D</a>
+  <a href="#file">Tải file &amp; Vật tư</a>
+</div></nav>
+
+<section class="band" id="robot"><div class="wrap">
+  <div class="lead">
+    <div>
+      <h2>Bản 3D robot base (đã bổ sung ốp Formex 3 mm)</h2>
+      <p>Roller dây thun ở mũi quay vào kéo bóng qua dốc nhỏ vào hộp Formex 3 mm dưới sàn (sàn hộp dốc 3° về phía mũi). Bản nâng cấp bổ sung thêm <strong>2 tấm chắn hông</strong> chống kẹt bóng vào motor, <strong>cản sau / bảng số đội</strong> và <strong>nắp Formex bảo vệ mạch &amp; pin</strong> (có cửa sổ quan sát hộp bóng).</p>
+    </div>
+    <div>
+      <ul class="facts">
+        <li><span class="acc">Kích thước xuất phát (cửa dựng):</span> 284,8 × 298 × 122 mm — đạt chuẩn hộp 300 × 300 × 500 mm.</li>
+        <li><span class="acc">Hộp chứa bóng Formex 3 mm:</span> 162 × 205 mm, chứa ~15 bóng một lớp, thả nút là cửa SG90 tự hạ giữ bóng.</li>
+        <li><span class="acc">Tương tác 3D:</span> Bấm vào bất kỳ chi tiết nào trên robot để xem tên, vật liệu, kích thước và bước lắp; kéo thanh <b>Tách lớp</b> để xem cấu tạo bên trong.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="viewer" id="v-base" data-model="m/base">
+    <canvas aria-label="Robot base 3D"></canvas>
+    <div class="vtop">
+      <div class="filter-row">
+        <button type="button" class="ghost pill-btn active" data-act="filter" data-val="all">Tất cả</button>
+        <button type="button" class="ghost pill-btn" data-act="filter" data-val="formex5">Formex 5mm</button>
+        <button type="button" class="ghost pill-btn" data-act="filter" data-val="formex3">Formex 3mm</button>
+        <button type="button" class="ghost pill-btn" data-act="filter" data-val="print3d">In 3D (PLA/PETG)</button>
+        <button type="button" class="ghost pill-btn" data-act="filter" data-val="elec">Điện tử &amp; Cơ khí</button>
+      </div>
+      <div class="part-badge" hidden></div>
+    </div>
+    <div class="vbar">
+      <button type="button" data-act="spin">Bật roller</button>
+      <button type="button" data-act="gate" data-labels="Hạ cửa giữ bóng|Dựng cửa lên">Hạ cửa giữ bóng</button>
+      <button type="button" class="ghost active" data-act="formex-extra">Ẩn ốp Formex thêm</button>
+      <label class="sl">Tách lớp <input type="range" min="0" max="100" value="0" data-act="explode"></label>
+      <button type="button" class="ghost" data-act="reset">Xem lại</button>
+    </div>
+    <p class="vmsg">Đang tải bản 3D…</p>
+  </div>
+  <p class="note">Mẹo: Chọn bộ lọc <b>Formex 5mm</b> hoặc <b>Formex 3mm</b> ở góc trên để làm nổi bật toàn bộ các tấm Formex trên robot.</p>
+</div></section>
+
+<section class="band alt" id="lap"><div class="wrap">
+  <h2>Bản lắp ráp 3D tương tác (10 bước)</h2>
+  <p>Chọn từng bước bên phải hoặc bấm <strong>Tự chạy lắp ráp</strong> để xem từng cụm chi tiết trượt vào đúng vị trí. Các chi tiết mới lắp ở bước hiện tại được tô sáng màu cam; bạn có thể xoay, phóng to và bấm trực tiếp vào từng chi tiết trong khung 3D.</p>
+
+  <div class="asm-grid">
+    <div class="viewer asm-viewer" id="v-assembly" data-model="m/base" data-mode="assembly">
+      <canvas aria-label="Bản lắp ráp 3D từng bước"></canvas>
+      <div class="vtop">
+        <div class="part-badge" hidden></div>
+      </div>
+      <div class="vbar">
+        <button type="button" id="asmPrev" class="ghost">← Bước trước</button>
+        <button type="button" id="asmNext">Bước sau →</button>
+        <button type="button" id="asmAuto" class="ghost">▶ Tự chạy lắp ráp</button>
+        <button type="button" class="ghost active" data-act="ghost">Ẩn khung mờ</button>
+        <button type="button" class="ghost" data-act="reset">Đặt lại góc</button>
+      </div>
+      <p class="vmsg">Đang tải bản lắp ráp 3D…</p>
+    </div>
+
+    <div class="asm-panel">
+      <div class="asm-controls">
+        <span class="acc" id="asmCounter">Bước 1 / 10</span>
+        <span class="note">Bấm vào bước bất kỳ để xem</span>
+      </div>
+      <div class="asm-step-title" id="asmTitle">Bước 1 — Khung sàn &amp; tấm đỡ Formex 5 mm</div>
+      <p class="asm-step-desc" id="asmDesc"></p>
+      <div class="asm-parts-added" id="asmParts"></div>
+      <div class="step-list" id="asmList"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="formex"><div class="wrap">
+  <h2>Bản cắt CNC Formex 5 mm, Formex 3 mm &amp; Sơ đồ đấu dây</h2>
+  <p>Toàn bộ khung robot cắt từ tấm Formex 5 mm và 3 mm (khổ tiêu chuẩn 900 × 600 mm). <strong>Lưu ý an toàn:</strong> Formex là nhựa PVC, <strong>tuyệt đối không cắt laser</strong> (sinh khí clo độc) — chỉ cắt bằng máy CNC router hoặc rọc dao rọc giấy theo bản vẽ.</p>
+
+  <div class="sheet-grid">
+    <div class="sheet-card">
+      <div>
+        <h3>1. Tấm Formex 5 mm (4 chi tiết chịu lực)</h3>
+        <p class="note">Đường đỏ = cắt viền ngoài, đường xanh dương = cắt lỗ bên trong.</p>
+      </div>
+      <div class="sheet-preview">
+        <svg viewBox="0 0 600 310" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+          <rect width="600" height="310" fill="#f8faf8"/>
+          <!-- Deck 224x249 -->
+          <rect x="18" y="18" width="224" height="249" rx="6" fill="#e6f2e4" stroke="#d62828" stroke-width="2"/>
+          <rect x="88" y="64" width="24" height="108" rx="4" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
+          <rect x="122" y="216" width="18" height="14" rx="2" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
+          <circle cx="139" cy="88" r="3" fill="#1d4ed8"/><circle cx="139" cy="158" r="3" fill="#1d4ed8"/>
+          <circle cx="185" cy="88" r="3" fill="#1d4ed8"/><circle cx="185" cy="158" r="3" fill="#1d4ed8"/>
+          <text x="130" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#14181a">Sàn robot (Deck)</text>
+          <text x="130" y="156" text-anchor="middle" font-size="11.5" fill="#4d5753">224 × 249 mm</text>
+          <!-- Plate L -->
+          <polygon points="270,18 312,18 312,30 345,30 345,60 283,64 270,56" fill="#e6f2e4" stroke="#d62828" stroke-width="2"/>
+          <circle cx="298" cy="42" r="4" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="308" y="84" text-anchor="middle" font-size="11.5" font-weight="600" fill="#14181a">Tấm đỡ roller trái</text>
+          <text x="308" y="99" text-anchor="middle" font-size="10.5" fill="#4d5753">75 × 46 mm</text>
+          <!-- Plate R -->
+          <polygon points="385,18 427,18 427,30 460,30 460,60 398,64 385,56" fill="#e6f2e4" stroke="#d62828" stroke-width="2"/>
+          <circle cx="414" cy="42" r="7" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="422" y="84" text-anchor="middle" font-size="11.5" font-weight="600" fill="#14181a">Tấm đỡ roller phải</text>
+          <text x="422" y="99" text-anchor="middle" font-size="10.5" fill="#4d5753">75 × 46 mm (lỗ servo)</text>
+          <!-- Servo shelf -->
+          <rect x="495" y="18" width="44" height="34" rx="4" fill="#e6f2e4" stroke="#d62828" stroke-width="2"/>
+          <rect x="504" y="24" width="6" height="22" rx="2" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="517" y="72" text-anchor="middle" font-size="11.5" font-weight="600" fill="#14181a">Kệ servo</text>
+          <text x="517" y="87" text-anchor="middle" font-size="10.5" fill="#4d5753">37 × 30 mm</text>
+          <text x="270" y="294" font-size="11.5" fill="#4d5753">Tỉ lệ minh họa • File SVG gốc đúng chuẩn 1:1 mm (900×600 mm)</text>
+        </svg>
+      </div>
+      <table class="part-mini-table">
+        <thead><tr><th>Chi tiết</th><th>Kích thước</th><th>SL</th></tr></thead>
+        <tbody>
+          <tr><td>Sàn robot chính (Deck)</td><td>224 × 249 × 5 mm</td><td>1</td></tr>
+          <tr><td>Tấm đỡ roller trái &amp; phải</td><td>75 × 46 × 5 mm</td><td>2</td></tr>
+          <tr><td>Kệ servo MG996R 360°</td><td>37 × 30 × 5 mm</td><td>1</td></tr>
+        </tbody>
+      </table>
+      <a class="btn" href="robot-base-formex-5mm.svg" download>Tải file CNC Formex 5 mm (.svg)</a>
+    </div>
+
+    <div class="sheet-card">
+      <div>
+        <h3>2. Tấm Formex 3 mm đầy đủ (10 chi tiết — đã cập nhật)</h3>
+        <p class="note">Đã bổ sung sàn hộp bóng, 2 tấm chắn hông, cản sau và nắp bảo vệ mạch &amp; pin.</p>
+      </div>
+      <div class="sheet-preview">
+        <svg viewBox="0 0 720 310" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+          <rect width="720" height="310" fill="#f8fafc"/>
+          <!-- Row 1 -->
+          <rect x="10" y="10" width="243" height="55" fill="#e0f2fe" stroke="#d62828" stroke-width="2"/>
+          <text x="131" y="42" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Vách trái hộp bóng (243×55)</text>
+          <rect x="273" y="10" width="243" height="55" fill="#e0f2fe" stroke="#d62828" stroke-width="2"/>
+          <text x="394" y="42" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Vách phải hộp bóng (243×55)</text>
+          <rect x="536" y="10" width="162" height="46" fill="#e0f2fe" stroke="#d62828" stroke-width="2"/>
+          <text x="617" y="38" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Chặn sau (162×46)</text>
+          <!-- Row 2 -->
+          <rect x="10" y="85" width="162" height="205" fill="#dcfce7" stroke="#d62828" stroke-width="2"/>
+          <text x="91" y="182" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Sàn hộp bóng</text>
+          <text x="91" y="200" text-anchor="middle" font-size="11.5" fill="#334155">162 × 205 mm</text>
+
+          <rect x="192" y="85" width="100" height="45" fill="#fef3c7" stroke="#d62828" stroke-width="2"/>
+          <text x="242" y="111" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">Chắn hông L</text>
+          <rect x="312" y="85" width="100" height="45" fill="#fef3c7" stroke="#d62828" stroke-width="2"/>
+          <text x="362" y="111" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">Chắn hông R</text>
+
+          <rect x="192" y="150" width="224" height="38" fill="#fef3c7" stroke="#d62828" stroke-width="2"/>
+          <text x="304" y="173" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Cản sau / Bảng số đội (224×38)</text>
+
+          <rect x="192" y="206" width="140" height="30" fill="#fef3c7" stroke="#d62828" stroke-width="2"/>
+          <text x="262" y="225" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">Chân nắp L (140×30)</text>
+          <rect x="192" y="248" width="140" height="30" fill="#fef3c7" stroke="#d62828" stroke-width="2"/>
+          <text x="262" y="267" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">Chân nắp R (140×30)</text>
+
+          <rect x="436" y="85" width="168" height="140" fill="#fef3c7" stroke="#d62828" stroke-width="2"/>
+          <rect x="460" y="103" width="120" height="42" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="520" y="128" text-anchor="middle" font-size="10" fill="#1d4ed8">Cửa sổ xem bóng</text>
+          <text x="520" y="178" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Nắp che mạch &amp; pin</text>
+          <text x="520" y="195" text-anchor="middle" font-size="11" fill="#334155">168 × 140 mm</text>
+        </svg>
+      </div>
+      <table class="part-mini-table">
+        <thead><tr><th>Chi tiết</th><th>Kích thước</th><th>SL</th></tr></thead>
+        <tbody>
+          <tr><td>Vách bên hộp bóng (trái + phải)</td><td>243 × 55 × 3 mm</td><td>2</td></tr>
+          <tr><td>Tấm chặn sau + Sàn hộp bóng</td><td>162×46 &amp; 162×205 mm</td><td>2</td></tr>
+          <tr><td>Tấm chắn hông + Cản sau (mới)</td><td>100×45 (×2) &amp; 224×38 mm</td><td>3</td></tr>
+          <tr><td>Nắp che mạch + 2 chân đỡ (mới)</td><td>168×140 &amp; 140×30 (×2) mm</td><td>3</td></tr>
+        </tbody>
+      </table>
+      <a class="btn" href="robot-base-formex-3mm.svg" download>Tải file CNC Formex 3 mm (.svg)</a>
+    </div>
+  </div>
+
+  <div class="wiring-box">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+      <div>
+        <h3>3. Sơ đồ đấu dây (ThingBot C3 + 4 Motor TT + 2 Servo + PS2 + 2 Pin 18650)</h3>
+        <p class="note" style="margin:4px 0 0">Kiểm tra đúng chiều dây servo (Nâu = GND, Đỏ = 5V, Vàng = Tín hiệu) và đo đủ 7–8,4 V trước khi cấp nguồn.</p>
+      </div>
+      <a class="btn ghost" href="so-do-day-robot-base.svg" download>Tải sơ đồ dây (.svg)</a>
+    </div>
+    <img src="so-do-day-robot-base.svg" alt="Sơ đồ dây robot base FAnRoC">
+  </div>
+</div></section>
+
+<section class="band alt" id="choi"><div class="wrap">
+  <h2>Cách chơi &amp; Điều khiển tay PS2</h2>
+  <div class="lead" style="margin-top:14px">
+    <div>
+      <h3>Chiến thuật trong trận</h3>
+      <table>
+        <thead><tr><th>Thao tác</th><th>Cách thực hiện</th></tr></thead>
+        <tbody>
+          <tr><td><b>Gom bóng</b></td><td>Giữ <b>R1</b> (cửa tự dựng, roller quay vào) rồi tiến vào đám bóng. Dùng cần trái chạy ngang để căn thẳng mũi robot vào bóng.</td></tr>
+          <tr><td><b>Chứa bóng</b></td><td>Thả <b>R1</b> → cửa SG90 tự hạ xuống chắn trước roller, bóng nằm gọn trong hộp Formex khi chạy và quay.</td></tr>
+          <tr><td><b>Nhả cho Human</b></td><td>Về ô Xuất phát, giữ <b>R2</b> (cửa dựng, roller quay ngược) rồi lùi chậm — bóng tự lăn theo sàn dốc 3° ra hết trước mũi robot.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Bản đồ nút tay PS2</h3>
+      <table>
+        <thead><tr><th>Nút</th><th>Chức năng</th></tr></thead>
+        <tbody>
+          <tr><td><b>Cần trái</b></td><td>Tiến / lùi / chạy ngang (strafe)</td></tr>
+          <tr><td><b>Cần phải</b></td><td>Xoay trái / xoay phải tại chỗ</td></tr>
+          <tr><td><b>L2 (giữ)</b></td><td>Chế độ chạy chậm 50% để căn bóng chính xác</td></tr>
+          <tr><td><b>R1 (giữ)</b></td><td>Mở cửa + roller quay vào gom bóng</td></tr>
+          <tr><td><b>R2 (giữ)</b></td><td>Mở cửa + roller quay ngược nhả bóng</td></tr>
+          <tr><td><b>Thả R1, R2</b></td><td>Cửa tự hạ xuống giữ bóng trong gầm</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="san"><div class="wrap">
+  <h2>Sân thi đấu 3D theo luật FAnRoC 2026–2027</h2>
+  <p>Mô hình 3D đầy đủ gồm núi 3 rãnh, lỗ cắm cờ, xà leo và các vùng màu trên sân giúp đội lên đường chạy và xác định vị trí ô Xuất phát.</p>
+  <div class="viewer" id="v-field" data-model="m/field">
+    <canvas aria-label="Sân 3D FAnRoC"></canvas>
+    <div class="vbar">
+      <button type="button" class="ghost" data-act="reset">Xem lại từ đầu</button>
+    </div>
+    <p class="vmsg">Đang tải sân 3D…</p>
+  </div>
+</div></section>
+
+<section class="band alt" id="file"><div class="wrap">
+  <h2>Tải trọn bộ file (Code, Formex SVG, 5 file STL in 3D)</h2>
+  <p>Tất cả liên kết bên dưới tải trực tiếp trên mọi trình duyệt máy tính và điện thoại. Gói ZIP tổng hợp đã bao gồm code Arduino PS2, 2 file cắt Formex, 5 file STL in 3D, sơ đồ dây và README.</p>
+
+  <div class="dl">
+    <div class="dl-card">
+      <div><b>Trọn bộ ZIP (Tất cả trong 1)</b><p class="note">Code PS2, README, sơ đồ dây, 2 file cắt Formex 5mm &amp; 3mm, và 5 file STL in 3D.</p></div>
+      <a class="btn" href="robot-base-code-va-file-cat.zip" download>Tải trọn bộ (.zip)</a>
+    </div>
+    <div class="dl-card">
+      <div><b>File cắt Formex 5 mm</b><p class="note">Sàn robot, 2 tấm đỡ roller (có lỗ trục cửa), kệ servo MG996R.</p></div>
+      <a class="btn ghost" href="robot-base-formex-5mm.svg" download>Tải Formex 5 mm (.svg)</a>
+    </div>
+    <div class="dl-card">
+      <div><b>File cắt Formex 3 mm (Đầy đủ)</b><p class="note">Hộp bóng (vách, chặn sau, sàn hộp) + 2 chắn hông + cản sau + nắp che mạch.</p></div>
+      <a class="btn ghost" href="robot-base-formex-3mm.svg" download>Tải Formex 3 mm (.svg)</a>
+    </div>
+    <div class="dl-card">
+      <div><b>Sơ đồ đấu dây</b><p class="note">ThingBot C3, 4 motor TT, MG996R, SG90, receiver PS2, 2 pin 18650.</p></div>
+      <a class="btn ghost" href="so-do-day-robot-base.svg" download>Tải sơ đồ dây (.svg)</a>
+    </div>
+  </div>
+
+  <h3 style="margin-top:32px">5 file in 3D (.STL) tách sẵn từ bản 3D</h3>
+  <div class="dl">
+    <div class="dl-card">
+      <div><b>Giá motor TT (In ×4, PLA)</b><p class="note">11,1 × 43 × 42 mm • Infill 30–40%</p></div>
+      <a class="btn ghost" href="stl/gia-motor-tt-PLA.stl" download>Tải STL</a>
+    </div>
+    <div class="dl-card">
+      <div><b>Lõi roller dây thun (In ×1, PLA)</b><p class="note">176 × Ø36 mm • Có sẵn lỗ luồn 4 sợi dây thun</p></div>
+      <a class="btn ghost" href="stl/roller-day-thun-PLA.stl" download>Tải STL</a>
+    </div>
+    <div class="dl-card">
+      <div><b>Cửa giữ bóng (In ×1, PETG)</b><p class="note">203 × 10 × 63 mm • Khuyên dùng PETG cho bền dẻo</p></div>
+      <a class="btn ghost" href="stl/cua-giu-bong-PETG.stl" download>Tải STL</a>
+    </div>
+    <div class="dl-card">
+      <div><b>Giá servo SG90 (In ×1, PLA)</b><p class="note">11 × 18 × 39 mm • Dán mặt ngoài tấm đỡ trái</p></div>
+      <a class="btn ghost" href="stl/gia-servo-cua-PLA.stl" download>Tải STL</a>
+    </div>
+    <div class="dl-card">
+      <div><b>Dốc dẫn bóng sau roller (In ×1, PLA)</b><p class="note">162 × 30 × 4,5 mm • Dán ngay sau roller</p></div>
+      <a class="btn ghost" href="stl/doc-dan-bong-PLA.stl" download>Tải STL</a>
+    </div>
+  </div>
+
+  <h3 style="margin-top:32px">Checklist vật tư cần chuẩn bị (BOM)</h3>
+  <p class="note">Đánh dấu từng món đã có — trình duyệt sẽ tự lưu tiến độ của đội bạn.</p>
+  <table>
+    <thead><tr><th style="width:40px">Xong</th><th>Vật tư / Linh kiện</th><th>Số lượng</th><th>Ghi chú</th></tr></thead>
+    <tbody id="bomBody"></tbody>
+  </table>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  Robot base FAnRoC 2026–2027 • Bản 3D, hướng dẫn lắp ráp 10 bước, bản cắt Formex 5mm/3mm và file STL chạy trực tiếp trên trình duyệt máy tính &amp; điện thoại. Nhờ giáo viên hoặc người có kinh nghiệm kiểm tra mạch điện trước khi cấp nguồn thật.
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="viewer.js"></script>
+<script>
+(() => {
+  // Light / Dark theme toggle
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem('fanroc-theme');
+  if (savedTheme) root.dataset.theme = savedTheme;
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const cur = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    localStorage.setItem('fanroc-theme', next);
+  });
+
+  // Assembly 10-step UI wiring
+  const steps = window.FANROC_ASSEMBLY_STEPS || [];
+  const pinfo = window.FANROC_PART_INFO || {};
+  const asmEl = document.getElementById('v-assembly');
+  const listEl = document.getElementById('asmList');
+  const titleEl = document.getElementById('asmTitle');
+  const descEl = document.getElementById('asmDesc');
+  const partsEl = document.getElementById('asmParts');
+  const counterEl = document.getElementById('asmCounter');
+
+  listEl.innerHTML = steps.map((s, i) => `
+    <button type="button" class="step-item" data-step="${i + 1}">
+      <span class="step-num">${i + 1}</span>
+      <span>${s.title.replace(/^Bước \d+ — /, '')}</span>
+    </button>
+  `).join('');
+
+  function renderStepUI(stepNum) {
+    const s = steps[stepNum - 1];
+    if (!s) return;
+    counterEl.textContent = `Bước ${stepNum} / ${steps.length}`;
+    titleEl.textContent = s.title;
+    descEl.textContent = s.desc;
+    const added = Object.values(pinfo).filter(p => p.step === stepNum);
+    partsEl.innerHTML = added.map(p => `<span class="chip ${p.mat}">${p.label}</span>`).join('');
+    listEl.querySelectorAll('.step-item').forEach(btn => {
+      const active = +btn.dataset.step === stepNum;
+      btn.classList.toggle('active', active);
+      if (active) btn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  }
+
+  renderStepUI(1);
+  asmEl.addEventListener('assembly-step', e => renderStepUI(e.detail.step));
+
+  listEl.addEventListener('click', e => {
+    const btn = e.target.closest('.step-item');
+    if (btn && asmEl._assembly) asmEl._assembly.setStep(+btn.dataset.step);
+  });
+  document.getElementById('asmPrev').addEventListener('click', () => {
+    if (asmEl._assembly) asmEl._assembly.setStep(asmEl._assembly.getStep() - 1);
+  });
+  document.getElementById('asmNext').addEventListener('click', () => {
+    if (asmEl._assembly) asmEl._assembly.setStep(asmEl._assembly.getStep() + 1);
+  });
+  document.getElementById('asmAuto').addEventListener('click', e => {
+    if (asmEl._assembly) asmEl._assembly.toggleAuto(e.currentTarget);
+  });
+
+  // BOM checklist with localStorage
+  const bomItems = [
+    ['Tấm Formex 5 mm (cắt CNC 4 chi tiết)', '1 tấm', 'Sàn robot, 2 tấm đỡ roller, kệ servo'],
+    ['Tấm Formex 3 mm (cắt CNC / tay 10 chi tiết)', '1 tấm', 'Hộp bóng, 2 chắn hông, cản sau, nắp che mạch'],
+    ['Chi tiết in 3D (PLA + PETG)', '8 món', '4 giá motor, 1 roller, 1 giá SG90, 1 dốc (PLA) + 1 cửa (PETG)'],
+    ['Motor giảm tốc TT vàng', '4 cái', 'Lắp vào 4 giá dưới sàn'],
+    ['Bánh Mecanum Ø60 mm (trục TT)', '2 loại A + 2 loại B', 'Lắp hình chữ X nhìn từ trên xuống'],
+    ['Servo MG996R quay 360°', '1 cái', 'Quay trục roller gom/nhả bóng'],
+    ['Servo SG90', '1 cái', 'Đóng mở cửa giữ bóng trước roller'],
+    ['Mạch ThingBot C3 + Tay PS2 & Receiver', '1 bộ', 'Lấy chân GPIO thật trong OpenBlock Desktop'],
+    ['2 cell pin 18650 (xả ≥ 10A) + Đế nối tiếp + Công tắc', '1 bộ', '7,4 V (cần 5–9 V cho ThingBot), nên có 1 bộ dự phòng'],
+    ['Trục thép Ø4 mm (195 mm) + 4 dây thun dài + Vít M3 + Keo 502/nến', '1 bộ', 'Làm trục roller và cố định khung Formex'],
+  ];
+  const savedBom = JSON.parse(localStorage.getItem('fanroc-bom') || '{}');
+  const bomBody = document.getElementById('bomBody');
+  bomBody.innerHTML = bomItems.map((it, idx) => {
+    const checked = !!savedBom[idx];
+    return `<tr class="${checked ? 'done' : ''}">
+      <td><input type="checkbox" class="bom-check" data-i="${idx}" ${checked ? 'checked' : ''}></td>
+      <td><b>${it[0]}</b></td>
+      <td>${it[1]}</td>
+      <td>${it[2]}</td>
+    </tr>`;
+  }).join('');
+  bomBody.addEventListener('change', e => {
+    const cb = e.target.closest('.bom-check');
+    if (!cb) return;
+    savedBom[cb.dataset.i] = cb.checked;
+    localStorage.setItem('fanroc-bom', JSON.stringify(savedBom));
+    cb.closest('tr').classList.toggle('done', cb.checked);
+  });
+})();
+</script>
+</body>
+</html>

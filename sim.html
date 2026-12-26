@@ -80,10 +80,10 @@ summary{cursor:pointer;font-weight:600}
 </div>
 
 <div id="status" class="pill">
-  <div class="row"><span class="dot" style="background:var(--orange)"></span><span id="stTray">Hộc hở nóc: 0/12 bóng</span></div>
-  <div class="row"><span class="dot" style="background:var(--green)"></span><span id="stHuman">Human đã thu: 0 cam, 0 xanh</span></div>
-  <div class="row"><span class="dot" style="background:var(--blue)"></span><span id="stFire">Khu Chữa Cháy: 0 bóng cam</span></div>
-  <div class="row"><span class="dot" style="background:var(--gold)"></span><span id="stGate">Cửa SG90: Đóng giữ bóng</span></div>
+  <div class="row"><span class="dot" style="background:var(--orange)"></span><span id="stTray">Hộc hở nóc: 0/12 (0 xanh, 0 cam)</span></div>
+  <div class="row"><span class="dot" style="background:var(--green)"></span><span id="stHuman">Kho Human: 0 xanh, 0 cam</span></div>
+  <div class="row"><span class="dot" style="background:var(--blue)"></span><span id="stFire">Chữa cháy: 0 (+0đ) • Rãnh 1 núi: 0 (+0đ)</span></div>
+  <div class="row"><span class="dot" style="background:var(--gold)"></span><span id="stGate">Sai chỗ: 0 (0đ) • Cửa SG90: Đóng</span></div>
 </div>
 
 <div id="hint" class="pill"></div>
@@ -92,18 +92,20 @@ summary{cursor:pointer;font-weight:600}
 <div id="pad">
   <button id="bIn">Gom bóng (R1)<span class="k">Giữ J</span></button>
   <button id="bOut" class="hot">Nhả trượt dốc (R2)<span class="k">Giữ K</span></button>
-  <button id="bHuman">Human lấy bóng<span class="k">Phím H (ô XP)</span></button>
+  <button id="bHuman">Human lấy &amp; lọc<span class="k">Phím H (ô XP)</span></button>
+  <button id="bDropGreen" style="border-color:#4ade80">🟢 Bỏ bóng Xanh vào hộc<span class="k">Phím 1 (+1 xanh)</span></button>
+  <button id="bDropOrange" style="border-color:#fb923c">🟠 Bỏ bóng Cam vào hộc<span class="k">Phím 2 (+1 cam)</span></button>
   <button id="bSlow">Chạy chậm (L2)<span class="k">Giữ Shift</span></button>
 </div>
 
 <div id="helpbar" class="pill">
-  <kbd>W</kbd><kbd>S</kbd> tiến/lùi • <kbd>A</kbd><kbd>D</kbd> chạy ngang Mecanum • <kbd>Q</kbd><kbd>E</kbd> xoay • <kbd>J</kbd> gom • <kbd>K</kbd> nhả trượt dốc • <kbd>H</kbd> Human lấy bóng • <kbd>C</kbd> đổi camera
+  <kbd>W</kbd><kbd>S</kbd> tiến/lùi • <kbd>A</kbd><kbd>D</kbd> đi ngang Mecanum • <kbd>Q</kbd><kbd>E</kbd> xoay • <kbd>J</kbd> gom • <kbd>K</kbd> nhả dốc • <kbd>H</kbd> Human lọc • <kbd>1</kbd>/<kbd>2</kbd> bỏ Xanh/Cam vào hộc • <kbd>C</kbd> đổi cam
 </div>
 
 <div id="menu">
   <div class="box">
-    <h1>FAnRoC <span>Base Bot</span> Sim</h1>
-    <p>Lái thử <strong>Robot Base Mecanum hộc hở nóc</strong> trên đúng sân chuẩn FAnRoC 2026–2027 (có đủ va chạm 4 ngọn núi, hàng rào, Khu Chữa Cháy, ô Xuất phát và Human Player). Giữ <b>J</b> để kéo bóng lên dốc vào hộc hở nóc; về ô Xuất phát bấm <b>H</b> để Human thò tay lấy bóng phân loại hoặc giữ <b>K</b> để nhả bóng trượt dốc vào Khu Chữa Cháy!</p>
+    <h1>FAnRoC <span>Base Bot</span> Sim V2</h1>
+    <p>Lái thử <strong>Robot Base Mecanum hộc hở nóc</strong> chuẩn <strong>Luật FAnRoC V4</strong>: vật lý va chạm bóng mượt, đi ngang Mecanum có gia tốc thật, <strong>Human Player thò tay lấy/lọc bóng (H)</strong> và <strong>chọn màu bỏ bóng Xanh (1) / bóng Cam (2) trực tiếp vào hộc hở nóc</strong> để chở ra thả vào <b>Khu Chữa Cháy (+5đ)</b> hoặc <b>Rãnh 1 Ngọn Núi Xanh (+5đ)</b>!</p>
     <div class="lab">Liên minh</div>
     <div class="choices" id="allianceChoices">
       <button class="choice sel" data-v="red"><b style="color:var(--red)">Đỏ</b><small>Ô Xuất phát bên trái</small></button>
@@ -123,9 +125,10 @@ summary{cursor:pointer;font-weight:600}
       <div class="keys">
         <span><kbd>W</kbd><kbd>S</kbd> tiến/lùi, <kbd>A</kbd><kbd>D</kbd> chạy ngang Mecanum</span><span><kbd>Q</kbd><kbd>E</kbd> hoặc <kbd>←</kbd><kbd>→</kbd> xoay trái/phải</span>
         <span><kbd>J</kbd> (giữ): Mở cửa + roller gom bóng lên dốc</span><span><kbd>K</kbd> (giữ): Mở cửa + nhả bóng trượt dốc ra trước</span>
-        <span><kbd>H</kbd>: Human thò tay lấy bóng tại ô Xuất phát</span><span><kbd>Shift</kbd> chạy chậm, <kbd>C</kbd> đổi góc nhìn</span>
-        <span>Bóng cam nhả vào Khu Chữa Cháy (ô xanh dương)</span><span>+5 điểm / quả</span>
-        <span>Bóng giao Human Player tại ô Xuất phát</span><span>+5đ (cam) / +10đ (xanh)</span>
+        <span><kbd>H</kbd>: Human thò tay lấy &amp; lọc bóng tại ô Xuất phát</span><span><kbd>1</kbd> / <kbd>2</kbd>: Human bỏ bóng Xanh / Cam vào hộc</span>
+        <span>Bóng Cam trong Khu Chữa Cháy (ô xanh dương)</span><span>+5 điểm / quả</span>
+        <span>Bóng Xanh ở Rãnh 1 Ngọn Núi Xanh (sát chân núi)</span><span>+5 điểm / quả</span>
+        <span>Bóng sai màu (Xanh ở Chữa cháy / Cam ở Núi)</span><span>−3 điểm / quả</span>
       </div>
     </details>
   </div>
@@ -379,11 +382,12 @@ summary{cursor:pointer;font-weight:600}
     }
   }
 
-  /* ---------- Game State ---------- */
+  /* ---------- Game State (Smooth Mecanum + Full Luat V4 + Color Picker Loader!) ---------- */
   let alliance = 'red', mode = 'match', running = false, ended = false;
-  let rx = -450, ry = -1050, rYaw = 0; // rYaw=0 faces +Y (toward far fence)
-  let gateA = 0, timeLeft = 180, humanOrange = 0, humanGreen = 0, fireOrange = 0, score = 0;
-  let camMode = 0, demoPhase = 0, demoTimer = 0, armAnim = 0;
+  let rx = -450, ry = -1050, rYaw = 0, vFwd = 0, vStrafe = 0, vTurn = 0;
+  let gateA = 0, timeLeft = 180, settleLeft = 0;
+  let humanOrange = 0, humanGreen = 0, fireOrange = 0, mountGreen = 0, badBalls = 0, score = 0;
+  let camMode = 0, demoPhase = 0, demoTimer = 0, armAnim = 0, dischargeCd = 0;
   const keys = {};
   let joyX = 0, joyY = 0, btnIn = false, btnOut = false, btnSlow = false;
 
@@ -398,38 +402,86 @@ summary{cursor:pointer;font-weight:600}
   function startGame() {
     spawnBalls();
     const st = START[alliance];
-    rx = st[0]; ry = st[1]; rYaw = 0;
+    rx = st[0]; ry = st[1]; rYaw = 0; vFwd = 0; vStrafe = 0; vTurn = 0;
     hp.position.copy(V(st[0], -HALF - 260, 0));
     hp.rotation.y = Math.PI;
-    humanOrange = 0; humanGreen = 0; fireOrange = 0; score = 0;
+    humanOrange = mode === 'free' ? 20 : 0;
+    humanGreen = mode === 'free' ? 20 : 0;
+    fireOrange = 0; mountGreen = 0; badBalls = 0; score = 0; settleLeft = 0; dischargeCd = 0;
     timeLeft = mode === 'skills' ? 60 : mode === 'free' ? 9999 : 180;
     $('phase').textContent = mode === 'demo' ? 'Xem demo' : mode === 'learn' ? 'Học chơi' : mode === 'free' ? 'Tự do' : mode === 'skills' ? '60 giây' : 'Trận đấu';
     demoPhase = 0; demoTimer = 0; ended = false; running = true;
     $('menu').style.display = 'none';
     $('end').style.display = 'none';
-    hint(mode === 'demo' ? 'Demo tự lái: Robot tự né núi, gom bóng rồi giao cho Human & nhả trượt dốc!' : 'Giữ J để gom bóng lên dốc, về ô Xuất phát bấm H cho Human lấy hoặc giữ K nhả trượt dốc!', 3800);
+    hint(mode === 'demo'
+      ? 'Demo tự lái: Gom bóng → giao Human lọc (H) → bỏ bóng Xanh/Cam vào hộc → thả ghi điểm!'
+      : 'Giữ J gom bóng • Về ô Xuất phát bấm H cho Human lọc • Bấm 1 (Xanh) hoặc 2 (Cam) để bỏ bóng đúng màu vào hộc!', 4200);
+  }
+
+  function nearHumanZone() {
+    const st = START[alliance];
+    const lz = alliance === 'red' ? [-HALF + 188, -HALF + 188] : [HALF - 188, -HALF + 188];
+    return Math.hypot(rx - st[0], ry - st[1]) <= 520 || Math.hypot(rx - lz[0], ry - lz[1]) <= 420;
   }
 
   function humanCollect() {
-    const st = START[alliance];
-    if (Math.hypot(rx - st[0], ry - st[1]) > 460) {
-      hint('Chạy về ô Xuất phát của đội bạn để Human thò tay vào hộc lấy bóng!');
+    if (!nearHumanZone()) {
+      hint('Chạy về ô Xuất phát hoặc ô Tiếp tế để Human thò tay lấy & lọc bóng!');
       return;
     }
-    let cnt = 0;
+    let cnt = 0, cO = 0, cG = 0;
     for (const b of balls) {
       if (b.inTray) {
         b.inTray = false; b.slot = -1; b.scoredHuman = true; b.mesh.visible = false;
-        if (b.isOrange) humanOrange++; else humanGreen++;
+        if (b.isOrange) { humanOrange++; cO++; } else { humanGreen++; cG++; }
         cnt++;
       }
     }
     if (cnt > 0) {
       armAnim = 1;
-      hint(`Human thò tay lấy ${cnt} bóng từ hộc hở nóc!`);
+      hint(`Human lấy & lọc ${cnt} bóng (+${cG} xanh, +${cO} cam vào kho Human)! Bấm 1 hoặc 2 để nạp đúng màu vào hộc.`);
     } else {
-      hint('Hộc đang trống — lái ra sân giữ J để gom bóng nhé!');
+      hint('Hộc đang trống — lái ra sân giữ J gom bóng, hoặc bấm 1/2 để Human bỏ bóng từ kho vào hộc!');
     }
+  }
+
+  function humanDropColor(wantOrange) {
+    const trayBalls = balls.filter(b => b.inTray);
+    if (trayBalls.length >= SLOTS.length) {
+      hint('Hộc hở nóc đã đầy 12/12 bóng rồi! Chạy ra sân giữ K nhả bóng nhé.');
+      return;
+    }
+    if (mode !== 'free' && !nearHumanZone()) {
+      hint('Về gần ô Tiếp tế / Xuất phát để Human thả bóng vào hộc (trong chế độ Tự do thì thả ở đâu cũng được)!');
+      return;
+    }
+    const label = wantOrange ? 'Cam (Điểm Cháy)' : 'Xanh (Mầm Cây)';
+    // Find a ball held by Human of the requested color; in Free mode, also allow grabbing any floor ball of that color!
+    let target = balls.find(b => b.scoredHuman && b.isOrange === wantOrange);
+    if (!target && mode === 'free') {
+      target = balls.find(b => !b.inTray && b.isOrange === wantOrange);
+    }
+    if (!target) {
+      if (mode === 'free') {
+        hint(`Đã dùng hết bóng ${label} trên sân!`);
+      } else {
+        hint(`Kho Human đang hết bóng ${label} — gom bóng về rồi bấm H để Human lọc thêm nhé!`);
+      }
+      return;
+    }
+    const used = new Set(trayBalls.map(x => x.slot));
+    let slot = 0; while (used.has(slot)) slot++;
+    if (target.scoredHuman) {
+      if (wantOrange) humanOrange = Math.max(0, humanOrange - 1);
+      else humanGreen = Math.max(0, humanGreen - 1);
+    }
+    target.scoredHuman = false;
+    target.inTray = true;
+    target.slot = slot;
+    target.vx = 0; target.vy = 0;
+    target.mesh.visible = true;
+    armAnim = 1;
+    hint(`Đã bỏ +1 bóng ${label} vào hộc hở nóc (${trayBalls.length + 1}/${SLOTS.length})!`, 1800);
   }
 
   // Menu wiring
@@ -454,6 +506,8 @@ summary{cursor:pointer;font-weight:600}
     const k = e.key.toLowerCase();
     keys[k] = true;
     if (k === 'h' && running) humanCollect();
+    if (k === '1' && running) humanDropColor(false);
+    if (k === '2' && running) humanDropColor(true);
     if (k === 'c' && running) $('camBtn').click();
   });
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
@@ -469,6 +523,8 @@ summary{cursor:pointer;font-weight:600}
   bindHold('bOut', v => { btnOut = v; });
   bindHold('bSlow', v => { btnSlow = v; });
   $('bHuman').addEventListener('click', humanCollect);
+  $('bDropGreen').addEventListener('click', () => humanDropColor(false));
+  $('bDropOrange').addEventListener('click', () => humanDropColor(true));
 
   // Touch joystick
   const stick = $('stick'), knob = $('knob');
@@ -504,26 +560,37 @@ summary{cursor:pointer;font-weight:600}
 
     if (running && !ended) {
       if (mode !== 'free' && mode !== 'demo' && mode !== 'learn') {
-        timeLeft = Math.max(0, timeLeft - dt);
-        if (timeLeft <= 0) {
-          ended = true;
-          $('endTotal').textContent = score + ' điểm';
-          $('endTable').innerHTML = `
-            <tr><td>Bóng cam giao Human (5đ)</td><td>${humanOrange} × 5 = ${humanOrange*5}</td></tr>
-            <tr><td>Bóng xanh giao Human (10đ)</td><td>${humanGreen} × 10 = ${humanGreen*10}</td></tr>
-            <tr><td>Bóng cam trong Khu Chữa Cháy (5đ)</td><td>${fireOrange} × 5 = ${fireOrange*5}</td></tr>`;
-          $('end').style.display = 'grid';
+        if (timeLeft > 0) {
+          timeLeft = Math.max(0, timeLeft - dt);
+          if (timeLeft <= 0) {
+            settleLeft = 5.0;
+            $('phase').textContent = '5s ổn định';
+            hint('Hết giờ! Dừng robot — 5 giây ổn định Luật V4…', 4500);
+          }
+        } else if (settleLeft > 0) {
+          settleLeft = Math.max(0, settleLeft - dt);
+          if (settleLeft <= 0) {
+            ended = true;
+            $('endTotal').textContent = score + ' điểm';
+            $('endTable').innerHTML = `
+              <tr><td>Bóng Cam trong Khu Chữa Cháy (+5đ)</td><td>${fireOrange} × 5 = +${fireOrange*5}</td></tr>
+              <tr><td>Mầm Cây (Xanh) ở Rãnh 1 Núi (+5đ)</td><td>${mountGreen} × 5 = +${mountGreen*5}</td></tr>
+              <tr><td>Bóng sai vị trí (−3đ)</td><td>${badBalls} × (−3) = −${badBalls*3}</td></tr>
+              <tr><td>Kho Human đã lọc</td><td>${humanGreen} xanh · ${humanOrange} cam</td></tr>`;
+            $('end').style.display = 'grid';
+          }
         }
       }
 
-      let fwd = (keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0) + joyY;
-      let strafe = (keys['d'] ? 1 : 0) - (keys['a'] ? 1 : 0) + joyX;
-      let turn = (keys['q'] || keys['arrowleft'] ? 1 : 0) - (keys['e'] || keys['arrowright'] ? 1 : 0);
-      let intake = !!(keys['j'] || btnIn);
-      let discharge = !!(keys['k'] || btnOut);
+      const canDrive = settleLeft <= 0;
+      let fwd = canDrive ? ((keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0) + joyY) : 0;
+      let strafe = canDrive ? ((keys['d'] ? 1 : 0) - (keys['a'] ? 1 : 0) + joyX) : 0;
+      let turn = canDrive ? ((keys['q'] || keys['arrowleft'] ? 1 : 0) - (keys['e'] || keys['arrowright'] ? 1 : 0)) : 0;
+      let intake = canDrive && !!(keys['j'] || btnIn);
+      let discharge = canDrive && !!(keys['k'] || btnOut);
       const slow = !!(keys['shift'] || btnSlow);
 
-      // Autonomous Demo (smoothly avoids mountains by staying in lanes!)
+      // Autonomous Demo (smoothly collects, sorts, loads green/orange & scores!)
       if (mode === 'demo') {
         const trayCnt = balls.filter(b => b.inTray).length;
         const st = START[alliance];
@@ -553,52 +620,57 @@ summary{cursor:pointer;font-weight:600}
           if (d <= 220) { demoPhase = 2; demoTimer = 0; }
         } else {
           demoTimer += dt;
-          discharge = true;
-          if (demoTimer > 1.4) { humanCollect(); demoPhase = 0; }
+          if (demoTimer > 0.6 && demoTimer < 1.0) humanCollect();
+          else if (demoTimer > 1.3) { humanDropColor(true); humanDropColor(true); demoPhase = 0; }
         }
       }
 
-      // Mecanum kinematics in field mm coords (rYaw=0 -> forward +Y, right +X)
-      const spd = (slow ? 360 : 760) * dt;
-      rYaw += turn * (slow ? 1.4 : 2.5) * dt;
+      // Smooth Mecanum acceleration kinematics (feels crisp & responsive, no jerky stops!)
+      const maxSpd = slow ? 340 : 720, maxTurn = slow ? 1.5 : 2.6;
+      const accel = Math.min(1, dt * 11);
+      vFwd += (fwd * maxSpd - vFwd) * accel;
+      vStrafe += (strafe * maxSpd * 0.9 - vStrafe) * accel;
+      vTurn += (turn * maxTurn - vTurn) * accel;
+      rYaw += vTurn * dt;
       const fx = -Math.sin(rYaw), fy = Math.cos(rYaw);
       const sx =  Math.cos(rYaw), sy = Math.sin(rYaw);
-      [rx, ry] = resolveObstacles(rx + (fx * fwd + sx * strafe) * spd, ry + (fy * fwd + sy * strafe) * spd, BOT_R);
+      [rx, ry] = resolveObstacles(rx + (fx * vFwd + sx * vStrafe) * dt, ry + (fy * vFwd + sy * vStrafe) * dt, BOT_R);
 
       botHolder.position.copy(V(rx, ry, 0));
       botHolder.rotation.y = rYaw;
 
-      // Spin all 4 Mecanum wheels realistically according to fwd / strafe / turn!
-      const wScale = (slow ? 8 : 16) * dt;
-      wheelPivs.wheel_fl.rotation.x -= (fwd + strafe - turn) * wScale;
-      wheelPivs.wheel_fr.rotation.x -= (fwd - strafe + turn) * wScale;
-      wheelPivs.wheel_bl.rotation.x -= (fwd - strafe - turn) * wScale;
-      wheelPivs.wheel_br.rotation.x -= (fwd + strafe + turn) * wScale;
+      // Spin all 4 Mecanum wheels proportionally to actual velocity
+      const nf = vFwd / 720, ns = vStrafe / 720, nt = vTurn / 2.6;
+      const wScale = 16 * dt;
+      wheelPivs.wheel_fl.rotation.x -= (nf + ns - nt) * wScale;
+      wheelPivs.wheel_fr.rotation.x -= (nf - ns + nt) * wScale;
+      wheelPivs.wheel_bl.rotation.x -= (nf - ns - nt) * wScale;
+      wheelPivs.wheel_br.rotation.x -= (nf + ns + nt) * wScale;
 
-      // Realistic MG996R roller (5.2 rad/s) & SG90 gate (2.6 rad/s)
+      // Realistic MG996R roller (6.0 rad/s) & SG90 gate (3.8 rad/s)
       const gateOpen = intake || discharge;
       const tg = gateOpen ? OPEN_ANG : 0;
-      gateA += Math.sign(tg - gateA) * Math.min(Math.abs(tg - gateA), dt * 2.6);
+      gateA += Math.sign(tg - gateA) * Math.min(Math.abs(tg - gateA), dt * 3.8);
       gatePiv.rotation.x = gateA;
-      if (intake) rollPiv.rotation.x -= dt * 5.2;
-      else if (discharge) rollPiv.rotation.x += dt * 5.2;
+      if (intake) rollPiv.rotation.x -= dt * 6.0;
+      else if (discharge) rollPiv.rotation.x += dt * 6.0;
 
-      // Ball physics (intake up ramp, hold in 6-deg tray, slide down ramp!)
+      // Smooth metered ball discharge down the 2-way orange front ramp
       const mouthX = rx + fx * 175, mouthY = ry + fy * 175;
       const trayBalls = balls.filter(b => b.inTray);
-
-      if (discharge && trayBalls.length > 0 && Math.abs(gateA) > 1.2) {
-        if (Math.random() < dt * 6.0) {
-          const b = trayBalls[trayBalls.length - 1];
-          b.inTray = false; b.slot = -1;
-          b.x = rx + fx * 205 + (Math.random() - 0.5) * 80;
-          b.y = ry + fy * 205 + (Math.random() - 0.5) * 80;
-          b.vx = fx * 480 + (Math.random() - 0.5) * 90;
-          b.vy = fy * 480 + (Math.random() - 0.5) * 90;
-        }
+      dischargeCd = Math.max(0, dischargeCd - dt);
+      if (discharge && trayBalls.length > 0 && Math.abs(gateA) > 1.1 && dischargeCd <= 0) {
+        dischargeCd = 0.13; // smooth ~7.7 balls/sec metered roll-out
+        const b = trayBalls[trayBalls.length - 1];
+        b.inTray = false; b.slot = -1;
+        b.x = rx + fx * 195 + (Math.random() - 0.5) * 44;
+        b.y = ry + fy * 195 + (Math.random() - 0.5) * 44;
+        b.vx = fx * 420 + (Math.random() - 0.5) * 35;
+        b.vy = fy * 420 + (Math.random() - 0.5) * 35;
       }
 
-      let curFireOrange = 0;
+      // Ball physics + real ball-to-ball collisions + Luat V4 Fire Zone & Mountain Ranh 1 scoring!
+      const floorBalls = [];
       for (const b of balls) {
         if (b.scoredHuman) continue;
         if (b.inTray) {
@@ -609,26 +681,51 @@ summary{cursor:pointer;font-weight:600}
           b.mesh.position.copy(V(wx, wy, wz));
         } else {
           b.x += b.vx * dt; b.y += b.vy * dt;
-          b.vx *= Math.pow(0.16, dt); b.vy *= Math.pow(0.16, dt);
+          b.vx *= Math.pow(0.18, dt); b.vy *= Math.pow(0.18, dt);
           [b.x, b.y] = resolveObstacles(b.x, b.y, BR);
-          if (intake && Math.abs(gateA) > 1.0 && trayBalls.length < SLOTS.length) {
-            if (Math.hypot(b.x - mouthX, b.y - mouthY) < 125) {
+          if (intake && Math.abs(gateA) > 0.85 && trayBalls.length < SLOTS.length) {
+            if (Math.hypot(b.x - mouthX, b.y - mouthY) < 138) {
               const used = new Set(balls.filter(x => x.inTray).map(x => x.slot));
               let slot = 0; while (used.has(slot)) slot++;
               b.inTray = true; b.slot = slot; b.vx = 0; b.vy = 0;
+              continue;
             }
           }
-          b.mesh.position.copy(V(b.x, b.y, BR));
-          // Check Fire Zone scoring
-          if (b.isOrange) {
-            for (const [fxz, fyz] of FIRE) {
-              if (Math.abs(b.x - fxz) < 300 && Math.abs(b.y - fyz) < 300) curFireOrange++;
-            }
+          floorBalls.push(b);
+        }
+      }
+      // Ball-to-ball collisions on floor (prevents overlapping balls!)
+      for (let i = 0; i < floorBalls.length; i++) {
+        const A = floorBalls[i];
+        for (let j = i + 1; j < floorBalls.length; j++) {
+          const B = floorBalls[j];
+          const dx = B.x - A.x, dy = B.y - A.y, d2 = dx*dx + dy*dy;
+          if (d2 < 1600 && d2 > 0.01) {
+            const d = Math.sqrt(d2), ov = (40 - d) * 0.5, nx = dx / d, ny = dy / d;
+            A.x -= nx * ov; A.y -= ny * ov; B.x += nx * ov; B.y += ny * ov;
+            const rv = (B.vx - A.vx) * nx + (B.vy - A.vy) * ny;
+            if (rv < 0) { const jv = rv * 0.7; A.vx += jv * nx; A.vy += jv * ny; B.vx -= jv * nx; B.vy -= jv * ny; }
           }
         }
       }
-      fireOrange = curFireOrange;
-      score = humanOrange * 5 + humanGreen * 10 + fireOrange * 5;
+      // Score every floor ball per official Luat V4!
+      let curFireO = 0, curMountG = 0, curBad = 0;
+      for (const b of floorBalls) {
+        let onRanh1 = false;
+        for (const [mx, my] of MOUNTS) {
+          const cheb = Math.max(Math.abs(b.x - mx), Math.abs(b.y - my));
+          if (cheb <= 238) { onRanh1 = true; break; }
+        }
+        b.mesh.position.copy(V(b.x, b.y, onRanh1 ? 15 + BR : BR));
+        let inFire = false;
+        for (const [fxz, fyz] of FIRE) {
+          if (Math.abs(b.x - fxz) <= 300 && Math.abs(b.y - fyz) <= 300) { inFire = true; break; }
+        }
+        if (inFire) { if (b.isOrange) curFireO++; else curBad++; }
+        else if (onRanh1) { if (!b.isOrange) curMountG++; else curBad++; }
+      }
+      fireOrange = curFireO; mountGreen = curMountG; badBalls = curBad;
+      score = Math.max(0, fireOrange * 5 + mountGreen * 5 - badBalls * 3);
 
       // Learn mode guide ring
       if (mode === 'learn') {
@@ -650,16 +747,19 @@ summary{cursor:pointer;font-weight:600}
       }
 
       // HUD
+      const tGreen = trayBalls.filter(b => !b.isOrange).length;
+      const tOrange = trayBalls.length - tGreen;
       $('sc').textContent = score;
       if (mode === 'free' || mode === 'demo' || mode === 'learn') $('timer').textContent = '∞';
+      else if (settleLeft > 0) $('timer').textContent = `${Math.ceil(settleLeft)}s`;
       else {
         const m = Math.floor(timeLeft / 60), s = Math.floor(timeLeft % 60);
         $('timer').textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
       }
-      $('stTray').textContent = `Hộc hở nóc: ${trayBalls.length}/${SLOTS.length} bóng`;
-      $('stHuman').textContent = `Human đã thu: ${humanOrange} cam, ${humanGreen} xanh`;
-      $('stFire').textContent = `Khu Chữa Cháy: ${fireOrange} bóng cam`;
-      $('stGate').textContent = gateOpen ? 'Cửa SG90: Mở dựng lên' : 'Cửa SG90: Đóng giữ bóng';
+      $('stTray').textContent = `Hộc hở nóc: ${trayBalls.length}/${SLOTS.length} (${tGreen} xanh, ${tOrange} cam)`;
+      $('stHuman').textContent = `Kho Human: ${humanGreen} xanh, ${humanOrange} cam`;
+      $('stFire').textContent = `Chữa cháy: ${fireOrange} (+${fireOrange*5}đ) • Rãnh 1: ${mountGreen} (+${mountGreen*5}đ)`;
+      $('stGate').textContent = `Sai chỗ: ${badBalls} (−${badBalls*3}đ) • Cửa SG90: ${gateOpen ? 'Mở' : 'Đóng'}`;
     } else {
       // Nice slow orbit behind the field while in start menu
       const a = now * 0.00022;

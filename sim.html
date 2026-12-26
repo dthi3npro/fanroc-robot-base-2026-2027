@@ -72,7 +72,7 @@ summary{cursor:pointer;font-weight:600}
 <canvas id="c"></canvas>
 
 <div id="top">
-  <div id="score" class="pill"><span>Điểm</span><span class="big" id="sc">0</span></div>
+  <div id="score" class="pill"><span>Bóng vào khu</span><span class="big" id="sc">0</span></div>
   <div class="pill"><div id="timer">3:00</div><span id="phase">Luyện tập</span></div>
   <div class="sp"></div>
   <button class="tbtn" id="camBtn">Camera: Bám theo</button>
@@ -82,8 +82,8 @@ summary{cursor:pointer;font-weight:600}
 <div id="status" class="pill">
   <div class="row"><span class="dot" style="background:var(--orange)"></span><span id="stTray">Hộc hở nóc: 0/12 (0 xanh, 0 cam)</span></div>
   <div class="row"><span class="dot" style="background:var(--green)"></span><span id="stHuman">Kho Human: 0 xanh, 0 cam</span></div>
-  <div class="row"><span class="dot" style="background:var(--blue)"></span><span id="stFire">Chữa cháy: 0 (+0đ) • Rãnh 1 núi: 0 (+0đ)</span></div>
-  <div class="row"><span class="dot" style="background:var(--gold)"></span><span id="stGate">Sai chỗ: 0 (0đ) • Cửa SG90: Đóng</span></div>
+  <div class="row"><span class="dot" style="background:var(--blue)"></span><span id="stFire">Chữa cháy: 0 cam • Rãnh 1 núi: 0 xanh</span></div>
+  <div class="row"><span class="dot" style="background:var(--gold)"></span><span id="stGate">Bóng sai khu: 0 • Cửa SG90: Đóng</span></div>
 </div>
 
 <div id="hint" class="pill"></div>
@@ -104,8 +104,8 @@ summary{cursor:pointer;font-weight:600}
 
 <div id="menu">
   <div class="box">
-    <h1>FAnRoC <span>Base Bot</span> Sim V2</h1>
-    <p>Lái thử <strong>Robot Base Mecanum hộc hở nóc</strong> chuẩn <strong>Luật FAnRoC V4</strong>: vật lý va chạm bóng mượt, đi ngang Mecanum có gia tốc thật, <strong>Human Player thò tay lấy/lọc bóng (H)</strong> và <strong>chọn màu bỏ bóng Xanh (1) / bóng Cam (2) trực tiếp vào hộc hở nóc</strong> để chở ra thả vào <b>Khu Chữa Cháy (+5đ)</b> hoặc <b>Rãnh 1 Ngọn Núi Xanh (+5đ)</b>!</p>
+    <h1>FAnRoC <span>Base Bot</span> Sim (Luyện tập)</h1>
+    <p>Mô phỏng <strong>luyện tập lái Robot Base Mecanum hộc hở nóc</strong> trên sân FAnRoC 2026–2027: có vật lý va chạm bóng, <strong>Human lấy &amp; lọc bóng (H)</strong>, và nút <strong>chọn màu bỏ bóng Xanh (1) / Cam (2) trực tiếp vào hộc</strong>. <em>Chỉ thống kê số lượng bóng ở từng khu vực để luyện tập (không tính điểm — xem luật điểm chính thức tại fanroc.vn).</em></p>
     <div class="lab">Liên minh</div>
     <div class="choices" id="allianceChoices">
       <button class="choice sel" data-v="red"><b style="color:var(--red)">Đỏ</b><small>Ô Xuất phát bên trái</small></button>
@@ -121,14 +121,13 @@ summary{cursor:pointer;font-weight:600}
     </div>
     <button id="go">Bắt đầu</button>
     <details>
-      <summary>Cách điều khiển &amp; Tính điểm</summary>
+      <summary>Cách điều khiển &amp; Thống kê luyện tập</summary>
       <div class="keys">
         <span><kbd>W</kbd><kbd>S</kbd> tiến/lùi, <kbd>A</kbd><kbd>D</kbd> chạy ngang Mecanum</span><span><kbd>Q</kbd><kbd>E</kbd> hoặc <kbd>←</kbd><kbd>→</kbd> xoay trái/phải</span>
         <span><kbd>J</kbd> (giữ): Mở cửa + roller gom bóng lên dốc</span><span><kbd>K</kbd> (giữ): Mở cửa + nhả bóng trượt dốc ra trước</span>
         <span><kbd>H</kbd>: Human thò tay lấy &amp; lọc bóng tại ô Xuất phát</span><span><kbd>1</kbd> / <kbd>2</kbd>: Human bỏ bóng Xanh / Cam vào hộc</span>
-        <span>Bóng Cam trong Khu Chữa Cháy (ô xanh dương)</span><span>+5 điểm / quả</span>
-        <span>Bóng Xanh ở Rãnh 1 Ngọn Núi Xanh (sát chân núi)</span><span>+5 điểm / quả</span>
-        <span>Bóng sai màu (Xanh ở Chữa cháy / Cam ở Núi)</span><span>−3 điểm / quả</span>
+        <span>Thống kê cuối lượt</span><span>Báo số lượng bóng ở Khu Chữa Cháy, Rãnh 1 Núi, Sai khu &amp; Kho Human</span>
+        <span>Lưu ý</span><span>Sim chỉ dùng để luyện tập chiến thuật, không tính điểm chính thức</span>
       </div>
     </details>
   </div>
@@ -572,12 +571,15 @@ summary{cursor:pointer;font-weight:600}
           settleLeft = Math.max(0, settleLeft - dt);
           if (settleLeft <= 0) {
             ended = true;
-            $('endTotal').textContent = score + ' điểm';
+            $('endTitle').textContent = 'Tổng hợp kết quả luyện tập';
+            $('endTotal').textContent = `${fireOrange + mountGreen} bóng đúng khu`;
             $('endTable').innerHTML = `
-              <tr><td>Bóng Cam trong Khu Chữa Cháy (+5đ)</td><td>${fireOrange} × 5 = +${fireOrange*5}</td></tr>
-              <tr><td>Mầm Cây (Xanh) ở Rãnh 1 Núi (+5đ)</td><td>${mountGreen} × 5 = +${mountGreen*5}</td></tr>
-              <tr><td>Bóng sai vị trí (−3đ)</td><td>${badBalls} × (−3) = −${badBalls*3}</td></tr>
-              <tr><td>Kho Human đã lọc</td><td>${humanGreen} xanh · ${humanOrange} cam</td></tr>`;
+              <tr><td>Bóng Cam trong Khu Chữa Cháy</td><td>${fireOrange} quả</td></tr>
+              <tr><td>Bóng Xanh ở Rãnh 1 Ngọn Núi Xanh</td><td>${mountGreen} quả</td></tr>
+              <tr><td>Bóng đặt nhầm khu (sai màu)</td><td>${badBalls} quả</td></tr>
+              <tr><td>Bóng còn trong hộc hở nóc</td><td>${balls.filter(b=>b.inTray).length} quả</td></tr>
+              <tr><td>Kho Human đã phân loại</td><td>${humanGreen} xanh · ${humanOrange} cam</td></tr>
+              <tr><td colspan="2" style="font-size:12px;color:#9aa3af">Chỉ thống kê số lượng luyện tập — không tính điểm (đối chiếu Luật V4 tại fanroc.vn).</td></tr>`;
             $('end').style.display = 'grid';
           }
         }
@@ -726,7 +728,7 @@ summary{cursor:pointer;font-weight:600}
         else if (onRanh1) { if (!b.isOrange) curMountG++; else curBad++; }
       }
       fireOrange = curFireO; mountGreen = curMountG; badBalls = curBad;
-      score = Math.max(0, fireOrange * 5 + mountGreen * 5 - badBalls * 3);
+      score = fireOrange + mountGreen;
 
       // Learn mode guide ring
       if (mode === 'learn') {
@@ -759,8 +761,8 @@ summary{cursor:pointer;font-weight:600}
       }
       $('stTray').textContent = `Hộc hở nóc: ${trayBalls.length}/${SLOTS.length} (${tGreen} xanh, ${tOrange} cam)`;
       $('stHuman').textContent = `Kho Human: ${humanGreen} xanh, ${humanOrange} cam`;
-      $('stFire').textContent = `Chữa cháy: ${fireOrange} (+${fireOrange*5}đ) • Rãnh 1: ${mountGreen} (+${mountGreen*5}đ)`;
-      $('stGate').textContent = `Sai chỗ: ${badBalls} (−${badBalls*3}đ) • Cửa SG90: ${gateOpen ? 'Mở' : 'Đóng'}`;
+      $('stFire').textContent = `Chữa cháy: ${fireOrange} cam • Rãnh 1 núi: ${mountGreen} xanh`;
+      $('stGate').textContent = `Bóng sai khu: ${badBalls} • Cửa SG90: ${gateOpen ? 'Mở' : 'Đóng'}`;
     } else {
       // Nice slow orbit behind the field while in start menu
       const a = now * 0.00022;

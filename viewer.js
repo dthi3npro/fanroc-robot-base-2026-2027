@@ -6,8 +6,8 @@
 
   const PART_INFO = {
     deck:         { label: 'Sàn chính Formex 5 mm', mat: 'formex5', dim: '216 × 230 × 5 mm', exp: [0, 0, 20], step: 1 },
-    plate_l:      { label: 'Vách hông trái (đỡ roller & hộc)', mat: 'formex5', dim: '219 × 82 × 5 mm', exp: [-48, -18, 22], step: 1 },
-    plate_r:      { label: 'Vách hông phải (đỡ roller & hộc)', mat: 'formex5', dim: '219 × 82 × 5 mm', exp: [48, -18, 22], step: 1 },
+    plate_l:      { label: 'Vách hông trái thùng cao (Formex 5 mm)', mat: 'formex5', dim: '219 × 214 × 5 mm', exp: [-48, -18, 22], step: 1 },
+    plate_r:      { label: 'Vách hông phải thùng cao (Formex 5 mm)', mat: 'formex5', dim: '219 × 214 × 5 mm', exp: [48, -18, 22], step: 1 },
     servo_shelf:  { label: 'Kệ servo MG996R 360°', mat: 'formex5', dim: '36 × 30 × 5 mm', exp: [64, -32, 16], step: 1 },
 
     bracket_fl:   { label: 'Giá motor trước trái (PLA)', mat: 'print3d', dim: '11 × 43 × 29 mm', exp: [-26, -18, -22], step: 2 },
@@ -25,8 +25,9 @@
     wheel_bl:     { label: 'Bánh Mecanum sau trái (Loại B)', mat: 'elec', dim: 'Ø60 × 26 mm', exp: [-88, 26, -28], step: 4 },
     wheel_br:     { label: 'Bánh Mecanum sau phải (Loại A)', mat: 'elec', dim: 'Ø60 × 26 mm', exp: [88, 26, -28], step: 4 },
 
-    back_stop:    { label: 'Vách ngăn sau hộc bóng', mat: 'formex3', dim: '158 × 55 × 3 mm', exp: [0, 26, 52], step: 5 },
-    tray_floor:   { label: 'Sàn hộc bóng hở nóc (dốc 6°)', mat: 'formex3', dim: '158 × 167 × 3 mm', exp: [0, 0, 62], step: 5 },
+    back_stop:        { label: 'Vách ngăn sau thùng cao (Formex 3 mm)', mat: 'formex3', dim: '158 × 187 × 3 mm', exp: [0, 26, 62], step: 5 },
+    front_upper_wall: { label: 'Vách chắn trên trước (giữ bóng tầng 2–3)', mat: 'formex3', dim: '158 × 132 × 3 mm', exp: [0, -36, 84], step: 5 },
+    tray_floor:       { label: 'Sàn hộc bóng hở nóc (dốc 6°)', mat: 'formex3', dim: '158 × 167 × 3 mm', exp: [0, 0, 62], step: 5 },
     ramp:         { label: 'Dốc trượt 2 chiều thu/nhả bóng (PLA)', mat: 'print3d', dim: '158 × 55 × 38 mm', exp: [0, -76, -12], step: 5 },
 
     roller:       { label: 'Lõi roller dây thun đặt trên (PLA)', mat: 'print3d', dim: '155 × Ø36 mm', exp: [0, -64, 52], step: 6 },
@@ -81,9 +82,9 @@
       cam: [0.05, 1.88, 0.4],
     },
     {
-      title: 'Bước 5 — Lắp hộc bóng hở nóc (sàn dốc 6°) & dốc trượt 2 chiều',
-      desc: 'Dán vách ngăn sau (158×55 mm) và sàn hộc bóng Formex 3 mm (158×167 mm) nghiêng dốc 6° về phía mũi. Gắn dốc trượt 2 chiều màu cam (in 3D PLA) nối liền mũi hộc xuống cách sàn 14 mm.',
-      tip: 'Hộc chứa bóng hoàn toàn HỞ NÓC (158×167 mm): Human Player thò tay từ trên xuống lấy bóng cam hoặc thả bóng xanh vào đổi cực nhanh!',
+      title: 'Bước 5 — Lắp thùng cao hở nóc chứa 36 bóng (sàn dốc 6°) & dốc 2 chiều',
+      desc: 'Dán vách ngăn sau cao (158×187 mm), vách chắn trên trước (158×132 mm, nằm cao trên roller) và sàn hộc bóng Formex 3 mm nghiêng dốc 6°. Gắn dốc trượt 2 chiều màu cam nối liền mũi hộc xuống cách sàn 14 mm.',
+      tip: 'Thùng nâng cao tới Z = 236 mm (gấp 3× sức chứa cũ: 32–36 bóng xếp 3 lớp!) mà mặt trên (158×165 mm) vẫn HỞ NÓC 100% cho Human Player thả/lấy bóng cực nhanh!',
       tools: 'Keo 502 / keo nến, băng keo giấy giữ góc dốc 6°',
       cam: [1.18, 0.55, -1.35],
     },
@@ -308,12 +309,15 @@
       ballGroup.visible = false;
       const bGeo = new THREE.SphereGeometry(BALL_R, 20, 16);
       const specs = [
-        { col: 0xff7b1c, x: -42, startY: -220, boxY: 32,  outY: -232, delay: 0.00 },
-        { col: 0x2fb84c, x:   0, startY: -235, boxY: 34,  outY: -248, delay: 0.14 },
-        { col: 0xff7b1c, x:  42, startY: -225, boxY: 30,  outY: -238, delay: 0.28 },
-        { col: 0x2fb84c, x: -40, startY: -272, boxY: -18, outY: -286, delay: 0.45 },
-        { col: 0xff7b1c, x:   2, startY: -286, boxY: -20, outY: -302, delay: 0.58 },
-        { col: 0x2fb84c, x:  40, startY: -276, boxY: -16, outY: -292, delay: 0.72 },
+        { col: 0xff7b1c, x: -42, startY: -220, boxY: 32,  outY: -232, lz: 0,  delay: 0.00 },
+        { col: 0x2fb84c, x:   0, startY: -235, boxY: 34,  outY: -248, lz: 0,  delay: 0.12 },
+        { col: 0xff7b1c, x:  42, startY: -225, boxY: 30,  outY: -238, lz: 0,  delay: 0.24 },
+        { col: 0x2fb84c, x: -40, startY: -272, boxY: -18, outY: -286, lz: 0,  delay: 0.36 },
+        { col: 0xff7b1c, x:   2, startY: -286, boxY: -20, outY: -302, lz: 0,  delay: 0.48 },
+        { col: 0x2fb84c, x:  40, startY: -276, boxY: -16, outY: -292, lz: 0,  delay: 0.60 },
+        { col: 0xff7b1c, x: -22, startY: -245, boxY:  10, outY: -256, lz: 34, delay: 0.30 },
+        { col: 0x2fb84c, x:  22, startY: -255, boxY:   8, outY: -268, lz: 34, delay: 0.42 },
+        { col: 0xff7b1c, x:   0, startY: -260, boxY: -32, outY: -274, lz: 34, delay: 0.54 },
       ];
       for (const sp of specs) {
         const bm = new THREE.Mesh(
@@ -381,26 +385,28 @@
           const p = Math.max(0, Math.min(1, (t - b.delay * 1.7) / 1.9));
           const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
           const y = b.startY + (b.boxY - b.startY) * ease;
-          b.mesh.position.set(b.x, y, rampSurfaceZ(y) + BALL_R);
+          const zLift = (b.lz || 0) * Math.max(0, (y + 100) / 110);
+          b.mesh.position.set(b.x, y, rampSurfaceZ(y) + BALL_R + zLift);
         }
       } else if (t < 5.3) {
         gateOpen = false;
         spinDir = 0;
-        label = '2/3 • GIỮ BÓNG & HUMAN ĐỔI BÓNG: Cửa hạ xuống chắn mũi; hộc hở nóc để Human thò tay lấy/đổi trực tiếp!';
+        label = '2/3 • THÙNG CAO HỞ NÓC (36 BÓNG): Cửa hạ xuống chắn mũi; xếp 3 lớp bóng mà Human vẫn thò tay lấy/đổi cực nhanh!';
         for (const b of balls) {
-          b.mesh.position.set(b.x, b.boxY, rampSurfaceZ(b.boxY) + BALL_R);
+          b.mesh.position.set(b.x, b.boxY, rampSurfaceZ(b.boxY) + BALL_R + (b.lz || 0));
         }
       } else if (t < 9.0) {
         gateOpen = true;
         spinDir = -1;
-        label = '3/3 • NHẢ BÓNG TRƯỢT DỐC (R2): Cửa dựng lên → bóng tự trượt theo sàn dốc 6° & dốc mũi ra ngoài';
+        label = '3/3 • NHẢ BÓNG TRƯỢT DỐC (R2): Cửa dựng lên → bóng cả 3 tầng tự trượt theo sàn dốc 6° & dốc mũi ra ngoài';
         const dt3 = t - 5.3;
         for (const b of balls) {
           const revDelay = (0.75 - b.delay) * 1.1;
           const p = Math.max(0, Math.min(1, (dt3 - revDelay) / 2.2));
           const ease = p * p * (3 - 2 * p);
           const y = b.boxY + (b.outY - b.boxY) * ease;
-          b.mesh.position.set(b.x, y, rampSurfaceZ(y) + BALL_R);
+          const zLift = (b.lz || 0) * Math.max(0, (y + 100) / 110);
+          b.mesh.position.set(b.x, y, rampSurfaceZ(y) + BALL_R + zLift);
         }
       } else {
         demoT = 0;

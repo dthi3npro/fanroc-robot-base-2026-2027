@@ -80,7 +80,7 @@ summary{cursor:pointer;font-weight:600}
 </div>
 
 <div id="status" class="pill">
-  <div class="row"><span class="dot" style="background:var(--orange)"></span><span id="stTray">Hộc hở nóc: 0/12 (0 xanh, 0 cam)</span></div>
+  <div class="row"><span class="dot" style="background:var(--orange)"></span><span id="stTray">Thùng cao hở nóc: 0/36 (0 xanh, 0 cam)</span></div>
   <div class="row"><span class="dot" style="background:var(--green)"></span><span id="stHuman">Kho Human: 0 xanh, 0 cam</span></div>
   <div class="row"><span class="dot" style="background:var(--blue)"></span><span id="stFire">Chữa cháy: 0 cam • Rãnh 1 núi: 0 xanh</span></div>
   <div class="row"><span class="dot" style="background:var(--gold)"></span><span id="stGate">Bóng sai khu: 0 • Cửa SG90: Đóng</span></div>
@@ -245,9 +245,11 @@ summary{cursor:pointer;font-weight:600}
 
   function makePerson(color) {
     const g = new T.Group();
-    const body = new T.Mesh(new T.CylinderGeometry(140, 160, 960, 12), M(color)); body.position.y = 480; g.add(body);
-    const head = new T.Mesh(new T.SphereGeometry(105, 12, 8), M(0xf1c9a5)); head.position.y = 1080; g.add(head);
-    const arm = new T.Mesh(new T.BoxGeometry(75, 75, 420), M(color)); arm.position.set(0, 840, 180); g.add(arm);
+    const bm = new T.MeshLambertMaterial({ color, transparent: true, opacity: 0.42 });
+    const hm = new T.MeshLambertMaterial({ color: 0xf1c9a5, transparent: true, opacity: 0.52 });
+    const body = new T.Mesh(new T.CylinderGeometry(120, 140, 860, 12), bm); body.position.y = 430; g.add(body);
+    const head = new T.Mesh(new T.SphereGeometry(95, 12, 8), hm); head.position.y = 960; g.add(head);
+    const arm = new T.Mesh(new T.BoxGeometry(65, 65, 360), bm); arm.position.set(0, 740, 160); g.add(arm);
     g.userData.arm = arm;
     scene.add(g);
     return g;
@@ -352,25 +354,40 @@ summary{cursor:pointer;font-weight:600}
     return false;
   }
 
-  /* ---------- Balls (28 balls spawned cleanly in open field lanes) ---------- */
+  /* ---------- Balls (48 balls spawned cleanly in open field lanes; tall open-top bin stacks 36 balls = 3 layers!) ---------- */
   const bGeo = new T.SphereGeometry(BR, 16, 12);
   const matOrange = new T.MeshStandardMaterial({ color: 0xff7b1c, roughness: 0.32 });
   const matGreen  = new T.MeshStandardMaterial({ color: 0x2fb84c, roughness: 0.32 });
   const balls = [];
   const SLOTS = [];
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) SLOTS.push({ lx: (c - 1) * 44, ly: 32 - r * 42 });
+  for (let lay = 0; lay < 3; lay++) {
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 3; c++) {
+        SLOTS.push({ lx: (c - 1) * 44, ly: 32 - r * 42, lz: lay * 34 });
+      }
+    }
+  }
 
   function spawnBalls() {
     for (const b of balls) scene.remove(b.mesh);
     balls.length = 0;
-    // Open lanes: center aisle (X ~ 0), horizontal mid-aisle (Y ~ 70), far aisle (Y ~ 820), side aisles (X ~ ±820)
     const cand = [
+      // Center vertical aisle
       [-60, 70, true], [0, 70, false], [60, 70, true], [-110, 120, false], [110, 120, true],
+      [-50, 20, false], [50, 20, true], [0, -40, true], [-60, -100, false], [60, -100, true],
+      [-55, 220, true], [55, 220, false], [0, 320, true], [0, 420, false], [0, 520, true],
+      // South open lane
       [-50, -680, true], [20, -680, false], [90, -680, true], [-120, -620, false], [140, -620, true],
+      [-260, -660, false], [260, -660, true], [-420, -680, true], [420, -680, false],
+      [-180, -760, true], [180, -760, false], [0, -760, true],
+      // Left & right open aisles
       [-760, -150, true], [-820, -50, false], [-760, 80, true], [-830, 190, false],
+      [-780, -320, false], [-840, -440, true], [-760, -560, false],
       [760, -150, false], [820, -50, true], [760, 80, false], [830, 190, true],
+      [780, -320, true], [840, -440, false], [760, -560, true],
+      // Far north lane
       [-60, 830, true], [10, 830, false], [80, 830, true], [-130, 890, false], [150, 890, true],
-      [-320, 860, true], [320, 860, false], [-60, -250, true], [50, -250, false], [0, 420, true],
+      [-320, 860, true], [320, 860, false], [-60, -250, true], [50, -250, false],
     ];
     for (const [x, y, isOrange] of cand) {
       if (isInsideMount(x, y, BR + 20)) continue;
@@ -448,7 +465,7 @@ summary{cursor:pointer;font-weight:600}
   function humanDropColor(wantOrange) {
     const trayBalls = balls.filter(b => b.inTray);
     if (trayBalls.length >= SLOTS.length) {
-      hint('Hộc hở nóc đã đầy 12/12 bóng rồi! Chạy ra sân giữ K nhả bóng nhé.');
+      hint(`Thùng cao hở nóc đã đầy ${SLOTS.length}/${SLOTS.length} bóng (3 lớp)! Chạy ra sân giữ K nhả bóng nhé.`);
       return;
     }
     if (mode !== 'free' && !nearHumanZone()) {
@@ -680,7 +697,7 @@ summary{cursor:pointer;font-weight:600}
           const sl = SLOTS[b.slot % SLOTS.length];
           const wx = rx + sx * sl.lx - fx * sl.ly;
           const wy = ry + sy * sl.lx - fy * sl.ly;
-          const wz = 54 + ((sl.ly + 105) / 165) * 17 + BR;
+          const wz = 54 + ((sl.ly + 105) / 165) * 17 + BR + (sl.lz || 0);
           b.mesh.position.copy(V(wx, wy, wz));
         } else {
           b.x += b.vx * dt; b.y += b.vy * dt;
@@ -759,7 +776,7 @@ summary{cursor:pointer;font-weight:600}
         const m = Math.floor(timeLeft / 60), s = Math.floor(timeLeft % 60);
         $('timer').textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
       }
-      $('stTray').textContent = `Hộc hở nóc: ${trayBalls.length}/${SLOTS.length} (${tGreen} xanh, ${tOrange} cam)`;
+      $('stTray').textContent = `Thùng cao hở nóc: ${trayBalls.length}/${SLOTS.length} (${tGreen} xanh, ${tOrange} cam)`;
       $('stHuman').textContent = `Kho Human: ${humanGreen} xanh, ${humanOrange} cam`;
       $('stFire').textContent = `Chữa cháy: ${fireOrange} cam • Rãnh 1 núi: ${mountGreen} xanh`;
       $('stGate').textContent = `Bóng sai khu: ${badBalls} • Cửa SG90: ${gateOpen ? 'Mở' : 'Đóng'}`;
@@ -773,8 +790,8 @@ summary{cursor:pointer;font-weight:600}
     if (running) {
       const fx = -Math.sin(rYaw), fy = Math.cos(rYaw);
       if (camMode === 0) {
-        cam.position.lerp(V(rx - fx * 780, ry - fy * 780, 560), Math.min(1, dt * 6));
-        cam.lookAt(V(rx + fx * 180, ry + fy * 180, 90));
+        cam.position.lerp(V(rx - fx * 640, ry - fy * 640, 720), Math.min(1, dt * 6));
+        cam.lookAt(V(rx + fx * 140, ry + fy * 140, 130));
       } else if (camMode === 1) {
         cam.position.lerp(V(0, -1850, 1450), Math.min(1, dt * 5));
         cam.lookAt(V(0, 60, 0));

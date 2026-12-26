@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FAnRoC Base Bot 3D Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1210;--panel:#161d19;--line:#28352d;--ink:#eef3ef;--dim:#99aba0;--green:#38b85a;--orange:#ff7b1c;--gold:#ffd23f;--blue:#3b82f6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.45 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:40;font-weight:700;font-size:16px}
+.pill{background:rgba(14,18,16,.84);border:1px solid var(--line);border-radius:12px;padding:7px 12px;backdrop-filter:blur(6px)}
+#top{position:fixed;left:10px;right:10px;top:10px;display:flex;align-items:center;gap:8px;z-index:10;pointer-events:none;flex-wrap:wrap}
+#top>*{pointer-events:auto}
+#score{display:flex;align-items:center;gap:10px;font-weight:800}
+#score .big{font-size:21px;color:var(--gold)}
+#timer{font-weight:800;font-size:19px;min-width:64px;text-align:center}
+.sp{flex:1}
+.tbtn{background:rgba(22,29,25,.9);border:1px solid var(--line);border-radius:12px;min-height:40px;padding:0 13px;font-weight:600}
+.tbtn:hover{border-color:var(--green)}
+.tbtn.on{background:#1f4a2c;border-color:var(--green)}
+#hud{position:fixed;left:10px;top:64px;display:grid;gap:5px;z-index:8;pointer-events:none;font-size:13px}
+#hud .row{display:flex;align-items:center;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:64px;z-index:9;pointer-events:none;font-weight:600;color:var(--gold);opacity:0;transition:opacity .2s;text-align:center;max-width:min(520px,80vw)}
+#toast.on{opacity:1}
+/* Touch joystick + action buttons */
+#stick{position:fixed;left:16px;bottom:16px;width:136px;height:136px;border-radius:50%;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.18);z-index:10;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.24);border:2px solid rgba(255,255,255,.45)}
+#pad{position:fixed;right:12px;bottom:14px;display:grid;grid-template-columns:repeat(2,96px);gap:8px;z-index:10}
+#pad button{height:54px;border-radius:14px;background:rgba(22,29,25,.9);border:1px solid var(--line);font-size:12.5px;font-weight:700;line-height:1.15;padding:4px}
+#pad button.on{background:#245232;border-color:var(--green)}
+#pad button.hot{border-color:var(--orange)}
+#pad .k{display:block;font-size:10px;color:var(--dim);font-weight:400;margin-top:2px}
+#help{position:fixed;left:14px;bottom:14px;z-index:9;font-size:12.5px;color:var(--dim)}
+#help kbd{background:#232d27;color:#eef3ef;padding:1px 6px;border-radius:5px;font:600 11px "Be Vietnam Pro",sans-serif}
+@media(hover:hover) and (pointer:fine){#stick{display:none}}
+@media(hover:none),(pointer:coarse){#help{display:none}}
+</style>
+</head>
+<body>
+<div id="loading">Đang tải sân &amp; robot base 3D…</div>
+<canvas id="c"></canvas>
+
+<div id="top">
+  <div id="score" class="pill"><span>Điểm Human</span><span class="big" id="sc">0</span></div>
+  <div class="pill"><div id="timer">3:00</div></div>
+  <div class="sp"></div>
+  <button class="tbtn" id="demoBtn">▶ Xem Demo tự lái</button>
+  <button class="tbtn" id="camBtn">Camera: Bám theo</button>
+  <button class="tbtn" id="rstBtn">Chơi lại</button>
+</div>
+
+<div id="hud" class="pill">
+  <div class="row"><span class="dot" style="background:var(--orange)"></span><span id="stTray">Trong hộc hở nóc: 0/12 bóng</span></div>
+  <div class="row"><span class="dot" style="background:var(--green)"></span><span id="stHuman">Human đã thu: 0 cam, 0 xanh</span></div>
+  <div class="row"><span class="dot" style="background:var(--blue)"></span><span id="stGate">Cửa SG90: Đóng giữ bóng</span></div>
+</div>
+
+<div id="toast" class="pill"></div>
+
+<div id="stick"><div id="knob"></div></div>
+<div id="pad">
+  <button id="bIn">Gom bóng (R1)<span class="k">Giữ J</span></button>
+  <button id="bOut" class="hot">Nhả trượt dốc (R2)<span class="k">Giữ K</span></button>
+  <button id="bHuman">Human lấy bóng<span class="k">Phím H (tại ô XP)</span></button>
+  <button id="bSlow">Chạy chậm (L2)<span class="k">Giữ Shift</span></button>
+</div>
+
+<div id="help" class="pill">
+  <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> tiến/lùi/chạy ngang Mecanum • <kbd>Q</kbd>/<kbd>E</kbd> xoay • <kbd>J</kbd> gom bóng • <kbd>K</kbd> nhả trượt dốc • <kbd>H</kbd> Human lấy bóng từ hộc hở nóc
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(async () => {
+  const loading = document.getElementById('loading');
+  const canvas = document.getElementById('c');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x131916);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x455a4c, 0.88));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+  sun.position.set(1.2, 2.2, 1.4);
+  scene.add(sun);
+
+  const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.05, 40);
+
+  async function loadPack(base) {
+    const meta = await (await fetch(base + '.json')).json();
+    const txt = await (await fetch(base + '.txt')).text();
+    const bin = atob(txt.trim());
+    const buf = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) buf[k] = bin.charCodeAt(k);
+    const V = meta.verts, T3 = meta.tris * 3;
+    const P = new Float32Array(buf.buffer, 0, V * 3);
+    const N = new Float32Array(buf.buffer, V * 12, V * 3);
+    const I = new Uint32Array(buf.buffer, V * 24, T3);
+    const root = new THREE.Group();
+    root.scale.setScalar(0.001); // mm -> meters
+    root.rotation.x = -Math.PI / 2;
+    const parts = {};
+    for (const b of meta.bodies) {
+      const [v0, vn] = b.v, [i0, inn] = b.i;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(P.slice(v0*3, (v0+vn)*3), 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(N.slice(v0*3, (v0+vn)*3), 3));
+      const idx = new Uint32Array(inn);
+      for (let k = 0; k < inn; k++) idx[k] = I[i0+k] - v0;
+      g.setIndex(new THREE.BufferAttribute(idx, 1));
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(b.c), roughness: 0.65, metalness: 0.06 }));
+      const grp = new THREE.Group();
+      grp.add(m);
+      root.add(grp);
+      parts[b.n] = grp;
+    }
+    return { root, parts };
+  }
+
+  // Load field + Base Bot
+  const [fieldPack, botPack] = await Promise.all([loadPack('m/field'), loadPack('m/base')]);
+  scene.add(fieldPack.root);
+
+  const botHolder = new THREE.Group();
+  botHolder.add(botPack.root);
+  scene.add(botHolder);
+
+  // Setup roller & gate pivots inside botPack.root (in mm coords)
+  const bp = botPack.parts;
+  const rollPiv = new THREE.Group();
+  const rBox = new THREE.Box3().setFromObject(bp.bands.children[0]);
+  const rCenter = botPack.root.worldToLocal(rBox.getCenter(new THREE.Vector3()));
+  rollPiv.position.copy(rCenter);
+  botPack.root.add(rollPiv);
+  for (const nn of ['roller', 'bands', 'roller_axle']) {
+    const g = bp[nn];
+    botPack.root.remove(g);
+    g.position.sub(rCenter);
+    rollPiv.add(g);
+  }
+  const gatePiv = new THREE.Group();
+  gatePiv.position.set(0, -153, 96);
+  botPack.root.add(gatePiv);
+  botPack.root.remove(bp.gate);
+  bp.gate.position.set(0, 153, -96);
+  gatePiv.add(bp.gate);
+  const OPEN_ANG = -160 * Math.PI / 180;
+
+  // Highlight Start Zone ring so players know where Human Player stands
+  const START_POS = new THREE.Vector3(-0.82, 0.004, 0.82);
+  const zoneRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.24, 0.28, 36),
+    new THREE.MeshBasicMaterial({ color: 0xffd23f, side: THREE.DoubleSide })
+  );
+  zoneRing.rotation.x = -Math.PI / 2;
+  zoneRing.position.copy(START_POS);
+  scene.add(zoneRing);
+
+  // Balls on the field (14 orange + 14 green = 28 balls, Ø40mm = radius 0.02m)
+  const BALL_R = 0.022;
+  const bGeo = new THREE.SphereGeometry(BALL_R, 16, 12);
+  const matOrange = new THREE.MeshStandardMaterial({ color: 0xff7b1c, roughness: 0.35 });
+  const matGreen  = new THREE.MeshStandardMaterial({ color: 0x2fb84c, roughness: 0.35 });
+  const balls = [];
+
+  function spawnBalls() {
+    for (const b of balls) scene.remove(b.mesh);
+    balls.length = 0;
+    const spots = [];
+    // Cluster balls in open field lanes
+    for (let i = 0; i < 6; i++) spots.push([-0.35 + i*0.14, 0.55 + (i%2)*0.09, i%2===0]);
+    for (let i = 0; i < 6; i++) spots.push([-0.42 + i*0.16, 0.15 + (i%2)*0.11, i%2===1]);
+    for (let i = 0; i < 6; i++) spots.push([-0.32 + i*0.14, -0.58 + (i%2)*0.09, i%2===0]);
+    for (let i = 0; i < 4; i++) spots.push([-0.85 + (i%2)*0.12, -0.15 + Math.floor(i/2)*0.14, i%2===1]);
+    for (let i = 0; i < 4; i++) spots.push([0.75 + (i%2)*0.12, 0.25 + Math.floor(i/2)*0.14, i%2===0]);
+    for (const [x, z, isOrange] of spots) {
+      const m = new THREE.Mesh(bGeo, isOrange ? matOrange : matGreen);
+      m.position.set(x, BALL_R, z);
+      scene.add(m);
+      balls.push({ mesh: m, x, z, vx: 0, vz: 0, isOrange, inTray: false, slot: -1, scored: false });
+    }
+  }
+
+  // Robot state
+  let rx = START_POS.x, rz = START_POS.z, rYaw = -Math.PI * 0.25;
+  let gateA = 0, score = 0, humanOrange = 0, humanGreen = 0, timeLeft = 180;
+  let camMode = 0; // 0: follow, 1: top-down
+  let demoOn = false, demoPhase = 0;
+
+  const keys = {};
+  let joyX = 0, joyY = 0;
+  let btnIn = false, btnOut = false, btnSlow = false;
+
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function showToast(txt) {
+    toastEl.textContent = txt;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2200);
+  }
+
+  function resetMatch() {
+    spawnBalls();
+    rx = START_POS.x; rz = START_POS.z; rYaw = -Math.PI * 0.25;
+    score = 0; humanOrange = 0; humanGreen = 0; timeLeft = 180;
+    demoPhase = 0;
+    showToast('Sẵn sàng! Giữ J để gom bóng, K để nhả trượt dốc, H tại ô Xuất phát để Human lấy bóng.');
+  }
+
+  function humanPickup() {
+    const dist = Math.hypot(rx - START_POS.x, rz - START_POS.z);
+    if (dist > 0.48) {
+      showToast('Chạy về vòng tròn vàng (ô Xuất phát) để Human thò tay vào hộc lấy bóng!');
+      return;
+    }
+    let grabbed = 0;
+    for (const b of balls) {
+      if (b.inTray) {
+        b.inTray = false; b.scored = true; b.mesh.visible = false;
+        if (b.isOrange) { humanOrange++; score += 10; } else { humanGreen++; score += 15; }
+        grabbed++;
+      }
+    }
+    if (grabbed > 0) showToast(`Human thò tay lấy ${grabbed} bóng từ hộc hở nóc! (+${grabbed * 12}đ TB)`);
+    else showToast('Hộc đang trống — lái ra sân giữ J để gom bóng nhé!');
+  }
+
+  // Keyboard & UI buttons
+  addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    keys[k] = true;
+    if (k === 'h') humanPickup();
+  });
+  addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+  const bindHold = (id, setter) => {
+    const el = document.getElementById(id);
+    const on = () => { setter(true); el.classList.add('on'); };
+    const off = () => { setter(false); el.classList.remove('on'); };
+    el.addEventListener('pointerdown', on);
+    el.addEventListener('pointerup', off);
+    el.addEventListener('pointerleave', off);
+    el.addEventListener('pointercancel', off);
+  };
+  bindHold('bIn', v => { btnIn = v; });
+  bindHold('bOut', v => { btnOut = v; });
+  bindHold('bSlow', v => { btnSlow = v; });
+  document.getElementById('bHuman').addEventListener('click', humanPickup);
+  document.getElementById('rstBtn').addEventListener('click', resetMatch);
+  document.getElementById('camBtn').addEventListener('click', e => {
+    camMode = (camMode + 1) % 2;
+    e.currentTarget.textContent = camMode === 0 ? 'Camera: Bám theo' : 'Camera: Nhìn từ trên';
+  });
+  document.getElementById('demoBtn').addEventListener('click', e => {
+    demoOn = !demoOn;
+    e.currentTarget.classList.toggle('on', demoOn);
+    e.currentTarget.textContent = demoOn ? '⏹ Dừng Demo' : '▶ Xem Demo tự lái';
+    if (demoOn) showToast('Demo tự lái: Robot tự gom bóng → về ô Xuất phát → nhả trượt dốc!');
+  });
+
+  // Virtual touch joystick
+  const stick = document.getElementById('stick'), knob = document.getElementById('knob');
+  let stickId = null;
+  stick.addEventListener('pointerdown', e => { stickId = e.pointerId; stick.setPointerCapture(stickId); });
+  stick.addEventListener('pointermove', e => {
+    if (e.pointerId !== stickId) return;
+    const r = stick.getBoundingClientRect();
+    const dx = (e.clientX - (r.left + r.width/2)) / (r.width/2);
+    const dy = (e.clientY - (r.top + r.height/2)) / (r.height/2);
+    const len = Math.min(1, Math.hypot(dx, dy));
+    const ang = Math.atan2(dy, dx);
+    joyX = Math.cos(ang) * len; joyY = -Math.sin(ang) * len;
+    knob.style.transform = `translate(${joyX*40}px, ${-joyY*40}px)`;
+  });
+  const endStick = e => { if (e.pointerId === stickId) { stickId = null; joyX = 0; joyY = 0; knob.style.transform = ''; } };
+  stick.addEventListener('pointerup', endStick);
+  stick.addEventListener('pointercancel', endStick);
+
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+
+  resetMatch();
+  loading.remove();
+
+  // Tray slot local offsets in meters (inside open-top tray X:[-0.05..0.05], Y:[-0.06..0.04], sloped 6 deg!)
+  const SLOTS = [];
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 3; col++) {
+      SLOTS.push({ lx: (col - 1) * 0.046, ly: 0.036 - row * 0.042 });
+    }
+  }
+
+  let last = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (timeLeft > 0) timeLeft = Math.max(0, timeLeft - dt);
+
+    // Controls (forward in robot local coords is -Y in mm => local +Z in world when rYaw=0? Let's check!)
+    // In botPack.root (rotation.x = -PI/2): robot front (-Y_mm) maps to +Z_world!
+    // Robot right (+X_mm) maps to +X_world!
+    let fwd = (keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0) + joyY;
+    let strafe = (keys['d'] ? 1 : 0) - (keys['a'] ? 1 : 0) + joyX;
+    let turn = (keys['q'] || keys['arrowleft'] ? 1 : 0) - (keys['e'] || keys['arrowright'] ? 1 : 0);
+    let intake = !!(keys['j'] || btnIn);
+    let discharge = !!(keys['k'] || btnOut);
+    const slow = !!(keys['shift'] || btnSlow);
+
+    // Autonomous Demo driver
+    if (demoOn) {
+      const inTrayBalls = balls.filter(b => b.inTray);
+      if (demoPhase === 0) {
+        // Drive to nearest free ball
+        let best = null, bd = 99;
+        for (const b of balls) {
+          if (b.inTray || b.scored) continue;
+          const d = Math.hypot(b.x - rx, b.z - rz);
+          if (d < bd) { bd = d; best = b; }
+        }
+        if (!best || inTrayBalls.length >= 6) { demoPhase = 1; }
+        else {
+          const ang = Math.atan2(best.x - rx, best.z - rz);
+          let da = ang - rYaw;
+          while (da > Math.PI) da -= Math.PI * 2;
+          while (da < -Math.PI) da += Math.PI * 2;
+          turn = Math.max(-1, Math.min(1, da * 2.5));
+          fwd = Math.abs(da) < 0.7 ? 0.85 : 0.2;
+          intake = true;
+        }
+      } else if (demoPhase === 1) {
+        // Drive back to Start Zone
+        const dist = Math.hypot(START_POS.x - rx, START_POS.z - rz);
+        const ang = Math.atan2(START_POS.x - rx, START_POS.z - rz);
+        let da = ang - rYaw;
+        while (da > Math.PI) da -= Math.PI * 2;
+        while (da < -Math.PI) da += Math.PI * 2;
+        turn = Math.max(-1, Math.min(1, da * 2.5));
+        fwd = dist > 0.14 ? 0.8 : 0;
+        if (dist <= 0.16) { demoPhase = 2; }
+      } else {
+        // Release balls down the sloped ramp + let Human pick up!
+        discharge = true;
+        fwd = -0.25;
+        if (inTrayBalls.length === 0) {
+          // Score any released balls near start zone
+          for (const b of balls) {
+            if (!b.inTray && !b.scored && Math.hypot(b.x - START_POS.x, b.z - START_POS.z) < 0.55) {
+              b.scored = true; b.mesh.visible = false;
+              if (b.isOrange) { humanOrange++; score += 10; } else { humanGreen++; score += 15; }
+            }
+          }
+          demoPhase = 0;
+        }
+      }
+    }
+
+    const spd = (slow ? 0.45 : 0.95) * dt;
+    rYaw += turn * (slow ? 1.4 : 2.6) * dt;
+    const fx = Math.sin(rYaw), fz = Math.cos(rYaw);
+    const sx = Math.cos(rYaw), sz = -Math.sin(rYaw);
+    rx += (fx * fwd - sx * strafe) * spd;
+    rz += (fz * fwd - sz * strafe) * spd;
+    rx = Math.max(-1.05, Math.min(1.05, rx));
+    rz = Math.max(-1.05, Math.min(1.05, rz));
+
+    botHolder.position.set(rx, 0, rz);
+    botHolder.rotation.y = rYaw;
+
+    // Realistic MG996R roller speed (~5.2 rad/s) & SG90 gate speed (2.6 rad/s)
+    const gateOpen = intake || discharge;
+    const tg = gateOpen ? OPEN_ANG : 0;
+    gateA += Math.sign(tg - gateA) * Math.min(Math.abs(tg - gateA), dt * 2.6);
+    gatePiv.rotation.x = gateA;
+    if (intake) rollPiv.rotation.x -= dt * 5.2;
+    else if (discharge) rollPiv.rotation.x += dt * 5.2;
+
+    // Ball physics: intake up ramp, hold in sloped tray, slide out down ramp!
+    const mouthX = rx + fx * 0.17, mouthZ = rz + fz * 0.17;
+    const trayBalls = balls.filter(b => b.inTray);
+
+    if (discharge && trayBalls.length > 0 && Math.abs(gateA) > 1.2) {
+      // Eject front-most ball smoothly down the 6-deg sloped ramp!
+      if (Math.random() < dt * 6.5) {
+        const b = trayBalls[trayBalls.length - 1];
+        b.inTray = false; b.slot = -1;
+        b.x = rx + fx * 0.21 + (Math.random() - 0.5) * 0.08;
+        b.z = rz + fz * 0.21 + (Math.random() - 0.5) * 0.08;
+        b.vx = fx * 0.48 + (Math.random() - 0.5) * 0.08;
+        b.vz = fz * 0.48 + (Math.random() - 0.5) * 0.08;
+      }
+    }
+
+    for (const b of balls) {
+      if (b.scored) continue;
+      if (b.inTray) {
+        const sl = SLOTS[b.slot % SLOTS.length];
+        // Map tray local (lx, ly_mm) into world
+        const wx = rx - sx * sl.lx - fx * sl.ly;
+        const wz = rz - sz * sl.lx - fz * sl.ly;
+        const trayY = 0.056 + ((sl.ly + 0.105) / 0.165) * 0.017 + BALL_R; // 6-deg slope!
+        b.mesh.position.set(wx, trayY, wz);
+      } else {
+        b.x += b.vx * dt; b.z += b.vz * dt;
+        b.vx *= Math.pow(0.18, dt); b.vz *= Math.pow(0.18, dt);
+        b.x = Math.max(-1.14, Math.min(1.14, b.x));
+        b.z = Math.max(-1.14, Math.min(1.14, b.z));
+        // Check intake at front ramp mouth
+        if (intake && Math.abs(gateA) > 1.0 && trayBalls.length < SLOTS.length) {
+          const d = Math.hypot(b.x - mouthX, b.z - mouthZ);
+          if (d < 0.13) {
+            const used = new Set(balls.filter(x => x.inTray).map(x => x.slot));
+            let slot = 0; while (used.has(slot)) slot++;
+            b.inTray = true; b.slot = slot; b.vx = 0; b.vz = 0;
+          }
+        }
+        b.mesh.position.set(b.x, BALL_R, b.z);
+      }
+    }
+
+    // Camera follow or top-down
+    if (camMode === 0) {
+      const targetPos = new THREE.Vector3(rx - fx * 0.85, 0.62, rz - fz * 0.85);
+      camera.position.lerp(targetPos, Math.min(1, dt * 6));
+      camera.lookAt(rx + fx * 0.15, 0.08, rz + fz * 0.15);
+    } else {
+      camera.position.lerp(new THREE.Vector3(0, 2.55, 0.55), Math.min(1, dt * 5));
+      camera.lookAt(0, 0, 0);
+    }
+
+    // Update HUD
+    const m = Math.floor(timeLeft / 60), s = Math.floor(timeLeft % 60);
+    document.getElementById('timer').textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+    document.getElementById('sc').textContent = score;
+    document.getElementById('stTray').textContent = `Trong hộc hở nóc: ${trayBalls.length}/${SLOTS.length} bóng`;
+    document.getElementById('stHuman').textContent = `Human đã thu: ${humanOrange} cam, ${humanGreen} xanh`;
+    document.getElementById('stGate').textContent = gateOpen ? 'Cửa SG90: Mở dựng lên' : 'Cửa SG90: Đóng giữ bóng';
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

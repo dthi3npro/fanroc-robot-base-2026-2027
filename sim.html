@@ -310,6 +310,21 @@ summary{cursor:pointer;font-weight:600}
   gatePiv.add(bp.gate);
   const OPEN_ANG = -160 * Math.PI / 180;
 
+  // 4 Mecanum wheel spin pivots (about each wheel's exact center along X axis)
+  const wheelPivs = {};
+  for (const wn of ['wheel_fl', 'wheel_fr', 'wheel_bl', 'wheel_br']) {
+    const wg = bp[wn];
+    const wb = new T.Box3().setFromObject(wg.children[0]);
+    const wc = botMesh.worldToLocal(wb.getCenter(new T.Vector3()));
+    const wp = new T.Group();
+    wp.position.copy(wc);
+    botMesh.add(wp);
+    botMesh.remove(wg);
+    wg.position.sub(wc);
+    wp.add(wg);
+    wheelPivs[wn] = wp;
+  }
+
   /* ---------- Collision helpers (Robot & Balls NEVER clip mountains or fences!) ---------- */
   function resolveObstacles(x, y, rad) {
     // Fence
@@ -552,6 +567,13 @@ summary{cursor:pointer;font-weight:600}
 
       botHolder.position.copy(V(rx, ry, 0));
       botHolder.rotation.y = rYaw;
+
+      // Spin all 4 Mecanum wheels realistically according to fwd / strafe / turn!
+      const wScale = (slow ? 8 : 16) * dt;
+      wheelPivs.wheel_fl.rotation.x -= (fwd + strafe - turn) * wScale;
+      wheelPivs.wheel_fr.rotation.x -= (fwd - strafe + turn) * wScale;
+      wheelPivs.wheel_bl.rotation.x -= (fwd - strafe - turn) * wScale;
+      wheelPivs.wheel_br.rotation.x -= (fwd + strafe + turn) * wScale;
 
       // Realistic MG996R roller (5.2 rad/s) & SG90 gate (2.6 rad/s)
       const gateOpen = intake || discharge;

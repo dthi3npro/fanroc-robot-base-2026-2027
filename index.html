@@ -133,6 +133,22 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
 .wiring-box{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .wiring-box img{width:100%;max-width:960px;margin:10px auto 0;display:block;border-radius:10px;border:1px solid var(--line);background:#fff}
 
+/* ThingBlock visual drag-and-drop blocks */
+.tb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:16px}
+.tb-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.blk-stack{display:flex;flex-direction:column;gap:5px;margin-top:10px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:600}
+.blk{padding:8px 13px;border-radius:8px;color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.blk.hat{background:#eab308;color:#1c1917;border-radius:16px 16px 6px 6px}
+.blk.ctl{background:#f59e0b;color:#1c1917}
+.blk.mot{background:#2563eb}
+.blk.srv{background:#9333ea}
+.blk.ps2{background:#0d9488}
+.blk.var{background:#ea580c}
+.blk.ind{margin-left:18px}
+.blk.ind2{margin-left:36px}
+.pill-val{display:inline-block;background:rgba(255,255,255,.92);color:#111827;padding:1px 7px;border-radius:999px;font-size:12px;margin:0 2px}
+.ref-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+
 /* Downloads & BOM */
 .dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px;margin-top:16px}
 .dl-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;justify-content:space-between}
@@ -173,6 +189,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
   <a href="#video">Video lắp ráp</a>
   <a href="#lap">Tutorial lắp ra vô</a>
   <a href="#formex">File cắt Formex &amp; Dây</a>
+  <a href="#code">Code kéo thả ThingBlock</a>
   <a href="#san">Sân 3D</a>
   <a href="#file">Tải CAD &amp; Source</a>
 </div></nav>
@@ -395,12 +412,59 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
   <div class="wiring-box">
     <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
       <div>
-        <h3>3. Sơ đồ đấu dây (ThingBot C3 + 4 Motor TT + 2 Servo + PS2 + 2 Pin 18650)</h3>
-        <p class="note" style="margin:4px 0 0">Kiểm tra đúng chiều dây servo (Nâu = GND, Đỏ = 5V, Vàng = Tín hiệu) và đo đủ 7–8,4 V trước khi bật công tắc.</p>
+        <h3>3. Sơ đồ đi dây chuẩn Mạch ThingBot Mèo (Core ESP32-C3 + ThingBotShield)</h3>
+        <p class="note" style="margin:4px 0 0">Nguồn ThingBotShield: <strong>5V – tối đa 9V</strong> (2 pin 18650 nối tiếp = 7,4 V, xả ≥ 10A). Servo cắm đúng chiều <strong>GND (Nâu) – 5V (Đỏ) – Tín hiệu S1..S5 (Vàng)</strong>.</p>
       </div>
-      <a class="btn ghost" href="so-do-day-robot-base.svg" download>Tải sơ đồ dây (.svg)</a>
+      <a class="btn ghost" href="so-do-day-robot-base.svg?v=2" download="so-do-day-robot-base.svg">Tải sơ đồ dây (.svg)</a>
     </div>
-    <img src="so-do-day-robot-base.svg" alt="Sơ đồ dây robot base FAnRoC">
+    <img src="so-do-day-robot-base.svg?v=2" alt="Sơ đồ dây robot base ThingBot Mèo">
+    <div class="ref-links">
+      <a class="btn ghost" href="https://thingedges.com/products/mach-thingbot-meo" target="_blank" rel="noopener">Tài liệu Mạch ThingBot Mèo ↗</a>
+      <a class="btn ghost" href="https://www.youtube.com/watch?v=N72W9EYd26I" target="_blank" rel="noopener">▶ Video lắp Kit ThingBot (YouTube) ↗</a>
+      <a class="btn ghost" href="https://robot.edu.vn/khoa-hoc/thingedu/thingblock" target="_blank" rel="noopener">Mở khóa học ThingBlock kéo thả ↗</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="code"><div class="wrap">
+  <h2>Code kéo thả ThingBlock (Không cần viết C++ vẫn chạy ngay!)</h2>
+  <p>Mở phần mềm <strong>ThingBlock</strong> (ThingEdu / Robot.Edu.VN), chọn thiết bị <strong>ThingBot (ESP32-C3)</strong>, cắm cáp USB Type-C rồi kéo thả y hệt 2 khối lệnh bên dưới là lái được Mecanum + gom/nhả bóng bằng tay cầm PS2.</p>
+
+  <div class="tb-grid">
+    <div class="tb-card">
+      <h3>Khối 1 — Khởi tạo &amp; Lái 4 bánh Mecanum (Cần trái + Cần phải)</h3>
+      <div class="blk-stack">
+        <div class="blk hat">🚩 Khi khởi động ThingBot Mèo</div>
+        <div class="blk ps2">🎮 Khởi tạo tay cầm PS2 (cổng 6 chân trên Shield)</div>
+        <div class="blk srv">⚙️ Đặt Servo <span class="pill-val">S1</span> góc <span class="pill-val">90°</span> (dừng roller 360°)</div>
+        <div class="blk srv">⚙️ Đặt Servo <span class="pill-val">S2</span> góc <span class="pill-val">0°</span> (đóng cửa giữ bóng)</div>
+        <div class="blk ctl">🔁 Lặp mãi mãi</div>
+        <div class="blk ps2 ind">🎮 Đọc dữ liệu tay cầm PS2</div>
+        <div class="blk var ind">Đặt <span class="pill-val">y</span> = (128 − Cần Trái Y) &nbsp;|&nbsp; <span class="pill-val">x</span> = (Cần Trái X − 128) &nbsp;|&nbsp; <span class="pill-val">r</span> = (Cần Phải X − 128)</div>
+        <div class="blk ctl ind">Nếu đang giữ nút <span class="pill-val">L2</span> thì đặt hệ số <span class="pill-val">k = 0.5</span>, ngược lại <span class="pill-val">k = 1.0</span></div>
+        <div class="blk mot ind">⚡ Motor <span class="pill-val">M1 (FL)</span> tốc độ <span class="pill-val">(y + x + r) × k</span></div>
+        <div class="blk mot ind">⚡ Motor <span class="pill-val">M2 (FR)</span> tốc độ <span class="pill-val">(y − x − r) × k</span></div>
+        <div class="blk mot ind">⚡ Motor <span class="pill-val">M3 (BL)</span> tốc độ <span class="pill-val">(y − x + r) × k</span></div>
+        <div class="blk mot ind">⚡ Motor <span class="pill-val">M4 (BR)</span> tốc độ <span class="pill-val">(y + x − r) × k</span></div>
+      </div>
+    </div>
+
+    <div class="tb-card">
+      <h3>Khối 2 — Điều khiển Roller (S1) &amp; Cửa giữ bóng (S2)</h3>
+      <div class="blk-stack">
+        <div class="blk ctl">Nếu đang giữ nút <span class="pill-val">R1</span> (Gom bóng lên dốc)</div>
+        <div class="blk srv ind">⚙️ Đặt Servo <span class="pill-val">S2 (Cửa)</span> góc <span class="pill-val">160°</span> (mở dựng lên)</div>
+        <div class="blk srv ind">⚙️ Đặt Servo <span class="pill-val">S1 (Roller 360°)</span> góc <span class="pill-val">180°</span> (quay vào)</div>
+        <div class="blk ctl">Ngược lại nếu đang giữ nút <span class="pill-val">R2</span> (Nhả bóng trượt dốc)</div>
+        <div class="blk srv ind">⚙️ Đặt Servo <span class="pill-val">S2 (Cửa)</span> góc <span class="pill-val">160°</span> (mở dựng lên)</div>
+        <div class="blk srv ind">⚙️ Đặt Servo <span class="pill-val">S1 (Roller 360°)</span> góc <span class="pill-val">0°</span> (quay ngược đẩy bóng)</div>
+        <div class="blk ctl">Ngược lại (Thả cả R1 &amp; R2 — Giữ bóng khi chạy)</div>
+        <div class="blk srv ind">⚙️ Đặt Servo <span class="pill-val">S1 (Roller 360°)</span> góc <span class="pill-val">90°</span> (dừng)</div>
+        <div class="blk srv ind">⚙️ Đặt Servo <span class="pill-val">S2 (Cửa)</span> góc <span class="pill-val">0°</span> (hạ xuống giữ bóng)</div>
+        <div class="blk ctl">⏱ Chờ <span class="pill-val">20 ms</span></div>
+      </div>
+      <p class="note" style="margin-top:12px">Mẹo: Nếu servo SG90 lắp ngược chiều thì đổi <code>0°</code> và <code>160°</code> cho nhau. Bánh nào quay ngược thì đảo 2 dây motor trên cổng M1–M4!</p>
+    </div>
   </div>
 </div></section>
 

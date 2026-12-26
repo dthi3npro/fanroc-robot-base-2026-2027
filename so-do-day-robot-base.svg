@@ -1,19 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="Inter, Arial, sans-serif" font-size="15">
-<rect width="900" height="560" fill="#ffffff"/>
-<text x="24" y="36" font-size="20" font-weight="700" fill="#1c1f26">Sơ đồ dây robot base FAnRoC (4 bánh mecanum, roller dây thun, cửa giữ bóng)</text>
-<text x="24" y="60" fill="#8a4b00">Cổng motor M1–M4 và chân PS2 là giả định: kiểm tra lại sơ đồ ThingBot trước khi nối</text>
-<rect x="330" y="200" width="240" height="160" rx="10" fill="#1f6f3f"/><text x="450" y="270" text-anchor="middle" fill="#fff" font-size="20" font-weight="700">ThingBot</text><text x="450" y="295" text-anchor="middle" fill="#dfeee3">ESP32-C3</text>
-<g fill="#e8edf2" stroke="#4d5753"><rect x="40" y="100" width="210" height="50" rx="6"/><rect x="40" y="170" width="210" height="50" rx="6"/><rect x="40" y="340" width="210" height="50" rx="6"/><rect x="40" y="410" width="210" height="50" rx="6"/></g>
-<g fill="#1c1f26"><text x="55" y="130">TT trước trái (bánh A)</text><text x="55" y="200">TT trước phải (bánh B)</text><text x="55" y="370">TT sau trái (bánh B)</text><text x="55" y="440">TT sau phải (bánh A)</text></g>
-<g stroke="#c0392b" stroke-width="3" fill="none"><path d="M250 125 H300 V230 H330"/><path d="M250 195 H290 V255 H330"/><path d="M250 365 H290 V305 H330"/><path d="M250 435 H300 V330 H330"/></g>
-<g fill="#c0392b" font-weight="700"><text x="305" y="222">M1</text><text x="295" y="250">M2</text><text x="295" y="300">M3</text><text x="305" y="350">M4</text></g>
-<rect x="650" y="110" width="220" height="50" rx="6" fill="#e8edf2" stroke="#4d5753"/><text x="665" y="140" fill="#1c1f26">MG996R 360 quay roller</text>
-<path d="M650 135 H610 V230 H570" stroke="#e08a00" stroke-width="3" fill="none"/><text x="590" y="222" fill="#e08a00" font-weight="700">S1</text>
-<rect x="650" y="180" width="220" height="50" rx="6" fill="#e8edf2" stroke="#4d5753"/><text x="665" y="210" fill="#1c1f26">SG90 cửa giữ bóng</text>
-<path d="M650 205 H600 V255 H570" stroke="#e08a00" stroke-width="3" fill="none"/><text x="578" y="248" fill="#e08a00" font-weight="700">S2</text>
-<rect x="650" y="270" width="220" height="50" rx="6" fill="#e8edf2" stroke="#4d5753"/><text x="665" y="300" fill="#1c1f26">Receiver PS2</text>
-<path d="M650 295 H570" stroke="#2b5fd9" stroke-width="3"/><text x="585" y="288" fill="#2b5fd9">đầu PS2 6 chân</text>
-<rect x="650" y="390" width="220" height="50" rx="6" fill="#e8edf2" stroke="#4d5753"/><text x="665" y="420" fill="#1c1f26">2 pin 18650 nối tiếp (7,4 V)</text>
-<path d="M650 415 H610 V340 H570" stroke="#1c1f26" stroke-width="3" fill="none"/><text x="585" y="385" fill="#1c1f26">qua công tắc, vào 5–9 V</text>
-<text x="24" y="520" fill="#4d5753">Servo cắm đúng chiều: GND (nâu) – 5V (đỏ) – tín hiệu (vàng). Thử từng motor khi kê robot lên, bánh nào quay ngược thì đổi dấu M_DIR.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" font-family="Inter, Arial, sans-serif" font-size="14">
+<rect width="960" height="600" fill="#ffffff"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#14181a">Sơ đồ đi dây Robot Base FAnRoC — Mạch ThingBot Mèo (Core ESP32-C3 + ThingBotShield)</text>
+<text x="24" y="57" fill="#b45309" font-weight="600">Nguồn ThingBotShield: 5V – tối đa 9V (chống ngược cực &amp; chống chập). Dùng 2 pin 18650 nối tiếp (7,4 V, xả ≥ 10A).</text>
+
+<!-- ThingBot Mèo Center Board -->
+<rect x="330" y="120" width="290" height="330" rx="14" fill="#1d6838" stroke="#144927" stroke-width="2.5"/>
+<text x="475" y="158" text-anchor="middle" fill="#fff" font-size="21" font-weight="700">Mạch ThingBot Mèo</text>
+<text x="475" y="180" text-anchor="middle" fill="#d3f0dc" font-size="13">ESP32-C3 Core + Shield (PCA9685)</text>
+<rect x="425" y="192" width="100" height="26" rx="5" fill="#0f3d20"/>
+<text x="475" y="210" text-anchor="middle" fill="#b7e4c7" font-size="12" font-weight="600">USB Type-C (Nạp code)</text>
+
+<!-- Internal Port Labels Left (M1-M4) -->
+<g fill="#f0fdf4" font-weight="700" font-size="13">
+  <rect x="342" y="232" width="44" height="24" rx="4" fill="#b91c1c"/><text x="364" y="249" text-anchor="middle">M1</text>
+  <rect x="342" y="274" width="44" height="24" rx="4" fill="#b91c1c"/><text x="364" y="291" text-anchor="middle">M2</text>
+  <rect x="342" y="316" width="44" height="24" rx="4" fill="#b91c1c"/><text x="364" y="333" text-anchor="middle">M3</text>
+  <rect x="342" y="358" width="44" height="24" rx="4" fill="#b91c1c"/><text x="364" y="375" text-anchor="middle">M4</text>
+</g>
+<!-- Internal Port Labels Right (S1-S2, PS2, Power) -->
+<g fill="#fff" font-weight="700" font-size="12.5">
+  <rect x="556" y="232" width="52" height="24" rx="4" fill="#d97706"/><text x="582" y="249" text-anchor="middle">S1</text>
+  <rect x="556" y="274" width="52" height="24" rx="4" fill="#d97706"/><text x="582" y="291" text-anchor="middle">S2</text>
+  <rect x="536" y="324" width="72" height="28" rx="4" fill="#2563eb"/><text x="572" y="343" text-anchor="middle">PS2 (6p)</text>
+  <rect x="520" y="388" width="88" height="34" rx="5" fill="#111827" stroke="#fbbf24" stroke-width="1.5"/><text x="564" y="409" text-anchor="middle" fill="#fde68a">+ / - (5–9V)</text>
+</g>
+<text x="475" y="438" text-anchor="middle" fill="#d3f0dc" font-size="12">Có sẵn nút gạt Switch nguồn trên Shield</text>
+
+<!-- Left: 4 TT Motors -->
+<g fill="#f1f5f9" stroke="#475569" stroke-width="1.5">
+  <rect x="30" y="130" width="230" height="52" rx="8"/>
+  <rect x="30" y="210" width="230" height="52" rx="8"/>
+  <rect x="30" y="310" width="230" height="52" rx="8"/>
+  <rect x="30" y="390" width="230" height="52" rx="8"/>
+</g>
+<g fill="#0f172a" font-weight="600">
+  <text x="44" y="153">Motor TT Trước Trái</text><text x="44" y="172" font-size="12" fill="#475569" font-weight="400">Bánh Mecanum loại A</text>
+  <text x="44" y="233">Motor TT Trước Phải</text><text x="44" y="252" font-size="12" fill="#475569" font-weight="400">Bánh Mecanum loại B</text>
+  <text x="44" y="333">Motor TT Sau Trái</text><text x="44" y="352" font-size="12" fill="#475569" font-weight="400">Bánh Mecanum loại B</text>
+  <text x="44" y="413">Motor TT Sau Phải</text><text x="44" y="432" font-size="12" fill="#475569" font-weight="400">Bánh Mecanum loại A</text>
+</g>
+<g stroke="#dc2626" stroke-width="3" fill="none">
+  <path d="M260 156 H295 V244 H342"/>
+  <path d="M260 236 H285 V286 H342"/>
+  <path d="M260 336 H285 V328 H342"/>
+  <path d="M260 416 H295 V370 H342"/>
+</g>
+
+<!-- Right: Servos, PS2, Battery -->
+<g fill="#f1f5f9" stroke="#475569" stroke-width="1.5">
+  <rect x="690" y="130" width="245" height="54" rx="8"/>
+  <rect x="690" y="210" width="245" height="54" rx="8"/>
+  <rect x="690" y="308" width="245" height="58" rx="8"/>
+  <rect x="690" y="400" width="245" height="68" rx="8" fill="#fefce8" stroke="#ca8a04"/>
+</g>
+<g fill="#0f172a" font-weight="600">
+  <text x="704" y="154">Servo MG996R 360° (Roller)</text><text x="704" y="173" font-size="12" fill="#475569" font-weight="400">GND (Nâu) – 5V (Đỏ) – Tín hiệu S1</text>
+  <text x="704" y="234">Servo SG90 (Cửa giữ bóng)</text><text x="704" y="253" font-size="12" fill="#475569" font-weight="400">GND (Nâu) – 5V (Đỏ) – Tín hiệu S2</text>
+  <text x="704" y="334">Receiver Tay cầm PS2</text><text x="704" y="353" font-size="12" fill="#475569" font-weight="400">Cắm thẳng 6 chân vào cổng PS2</text>
+  <text x="704" y="424">2 Pin 18650 nối tiếp (7,4 V)</text><text x="704" y="443" font-size="12" fill="#854d0e" font-weight="400">Dòng xả ≥ 10A • Đỏ (+) / Đen (−)</text>
+  <text x="704" y="459" font-size="11.5" fill="#b91c1c" font-weight="600">KHÔNG dùng 3S (12V) — quá áp 9V!</text>
+</g>
+<path d="M608 244 H655 V157 H690" stroke="#d97706" stroke-width="3" fill="none"/>
+<path d="M608 286 H665 V237 H690" stroke="#d97706" stroke-width="3" fill="none"/>
+<path d="M608 338 H690" stroke="#2563eb" stroke-width="3" fill="none"/>
+<path d="M608 405 H650 V434 H690" stroke="#111827" stroke-width="3.5" fill="none"/>
+
+<!-- Bottom Notes -->
+<rect x="24" y="500" width="912" height="78" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="40" y="525" font-weight="700" fill="#0f172a">Checklist trước khi bật công tắc nguồn (Switch):</text>
+<text x="40" y="546" fill="#334155">1. Đúng thứ tự 3 chân Servo trên ThingBotShield: GND (Nâu) – 5V (Đỏ) – Tín hiệu S1..S5 (Vàng/Cam).</text>
+<text x="40" y="566" fill="#334155">2. Kê cao robot khỏi sàn khi test lần đầu; bánh nào quay ngược thì đảo 2 dây motor tại cổng M1–M4 hoặc đổi dấu trong ThingBlock.</text>
 </svg>

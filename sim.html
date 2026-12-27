@@ -307,10 +307,10 @@ summary{cursor:pointer;font-weight:600}
     const g = bp[nn]; botMesh.remove(g); g.position.sub(rCenter); rollPiv.add(g);
   }
   const gatePiv = new T.Group();
-  gatePiv.position.set(0, -153, 96);
+  gatePiv.position.set(0, -153, 111);
   botMesh.add(gatePiv);
   botMesh.remove(bp.gate);
-  bp.gate.position.set(0, 153, -96);
+  bp.gate.position.set(0, 153, -111);
   gatePiv.add(bp.gate);
   const OPEN_ANG = -160 * Math.PI / 180;
 
@@ -667,13 +667,13 @@ summary{cursor:pointer;font-weight:600}
       wheelPivs.wheel_bl.rotation.x -= (nf - ns - nt) * wScale;
       wheelPivs.wheel_br.rotation.x -= (nf + ns + nt) * wScale;
 
-      // Realistic MG996R roller (6.0 rad/s) & SG90 gate (3.8 rad/s)
+      // Realistic MG996R roller (+X rotation moves roller bottom (0,0,-R) toward +Y = INTO bin!) & SG90 gate
       const gateOpen = intake || discharge;
       const tg = gateOpen ? OPEN_ANG : 0;
       gateA += Math.sign(tg - gateA) * Math.min(Math.abs(tg - gateA), dt * 3.8);
       gatePiv.rotation.x = gateA;
-      if (intake) rollPiv.rotation.x -= dt * 6.0;
-      else if (discharge) rollPiv.rotation.x += dt * 6.0;
+      if (intake) rollPiv.rotation.x += dt * 6.0;
+      else if (discharge) rollPiv.rotation.x -= dt * 6.0;
 
       // Smooth metered ball discharge down the 2-way orange front ramp
       const mouthX = rx + fx * 175, mouthY = ry + fy * 175;

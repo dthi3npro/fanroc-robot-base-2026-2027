@@ -145,11 +145,11 @@
     return promise;
   }
 
-  // Exact surface Z(y) of floor -> front 2-way ramp -> 6-degree sloped open-top tray!
+  // Exact surface Z(y) of floor -> anti-plow 7mm 2-way ramp -> 6-degree sloped open-top tray!
   function rampSurfaceZ(y) {
-    if (y <= -160) return 0; // field mat
-    if (y <= -105) return 17 + ((y + 160) / 55) * 35; // front 2-way ramp: Z=17 -> 52 mm
-    if (y <= 60) return 52 + ((y + 105) / 165) * 17;  // sloped Formex 3mm tray floor: Z=52 -> 69 mm
+    if (y <= -162) return 0; // field mat
+    if (y <= -105) return 7 + ((y + 162) / 57) * 42; // anti-plow front 2-way ramp: Z=7 -> 49 mm
+    if (y <= 60) return 49 + ((y + 105) / 165) * 20;  // sloped Formex 3mm tray floor: Z=49 -> 69 mm
     return 69;
   }
 
@@ -281,19 +281,19 @@
           origPos[nn] = gg.position.clone();
         }
         piv.userData.origPos = piv.position.clone();
-        spinners.push([piv, -1]);
+        spinners.push([piv, 1]); // +X rotation moves roller bottom (0,0,-R) toward +Y (pulling balls IN!)
       });
     }
 
-    // Gate pivot (concentric with SG90 shaft at Y = -153, Z = 96)
-    // Drawn CLOSED (hanging vertical Z=36..96). Swings FORWARD & UP (-160 deg) to OPEN cleanly away from roller!
+    // Gate pivot (concentric with raised SG90 shaft at Y = -153, Z = 111)
+    // Drawn CLOSED (hanging vertical Z=51..111). Swings FORWARD & UP (-160 deg) to OPEN cleanly away from roller!
     let gateP = null, gateOpen = false, gateA = 0;
     if (isBaseRobot && parts.gate && !isAssembly) {
       gateP = new THREE.Group();
-      gateP.position.set(0, -153, 96);
+      gateP.position.set(0, -153, 111);
       root.add(gateP);
       root.remove(parts.gate);
-      parts.gate.position.set(0, 153, -96);
+      parts.gate.position.set(0, 153, -111);
       gateP.add(parts.gate);
       gateP.userData.openAngle = -160 * Math.PI / 180;
       gateP.userData.origPos = gateP.position.clone();
@@ -558,6 +558,7 @@
       camera.updateProjectionMatrix();
       need = true;
     };
+    el._fit = fit;
     new ResizeObserver(fit).observe(canvas);
     fit();
     controls.addEventListener('change', () => { need = true; });
@@ -750,14 +751,19 @@
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }
 
+  const ensureBuild = el => {
+    if (el._built) { if (el._fit) el._fit(); return; }
+    el._built = true;
+    build(el);
+  };
   const io = new IntersectionObserver(
     es => es.forEach(e => {
       if (e.isIntersecting) {
         io.unobserve(e.target);
-        build(e.target);
+        ensureBuild(e.target);
       }
     }),
     { rootMargin: '300px' }
   );
-  document.querySelectorAll('.viewer').forEach(v => io.observe(v));
+  document.querySelectorAll('.viewer').forEach(v => { v._ensureBuild = () => ensureBuild(v); io.observe(v); });
 })();

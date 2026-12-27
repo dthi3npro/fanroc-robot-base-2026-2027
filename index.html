@@ -438,9 +438,10 @@ footer{font-size:13.5px;color:var(--mute);border-top:1px solid var(--line)}
   </details>
 
   <details class="acc-box">
-    <summary>🖨️ 3. Tải lẻ 5 file In 3D (.STL — đã nâng cấp mũi dốc 7 mm chống ủi bóng)</summary>
+    <summary>🖨️ 3. Tải lẻ 5 file In 3D (.STL — <b>Tuỳ chọn / Optional</b>, có thể thay bằng Formex, PVC &amp; ngàm mua sẵn)</summary>
     <div class="acc-body">
-      <div class="dl" style="margin-top:0">
+      <p class="note" style="margin-top:0"><strong>Không có máy in 3D vẫn lắp được 100%!</strong> Ngàm motor TT mua sẵn (~5k/cái), dốc trượt &amp; cửa giữ bóng cắt từ Formex 3 mm, roller làm bằng ống nhựa PVC Ø27 mm căng dây thun.</p>
+      <div class="dl" style="margin-top:8px">
         <div class="dl-card"><b>Dốc trượt 2 chiều mũi 7 mm (PLA ×1)</b><a class="btn ghost" href="stl/doc-truot-2-chieu-PLA.stl" download>Tải STL</a></div>
         <div class="dl-card"><b>Giá motor TT (PLA ×4)</b><a class="btn ghost" href="stl/gia-motor-tt-PLA.stl" download>Tải STL</a></div>
         <div class="dl-card"><b>Lõi roller dây thun (PLA ×1)</b><a class="btn ghost" href="stl/roller-day-thun-PLA.stl" download>Tải STL</a></div>
@@ -541,13 +542,13 @@ footer{font-size:13.5px;color:var(--mute);border-top:1px solid var(--line)}
   const bomItems = [
     ['Tấm Formex 5 mm (4 chi tiết khung & vách cao 236 mm)', '1 tấm', 'Sàn chính 216×230, 2 vách hông thùng cao 219×214, kệ servo (KHÔNG cắt laser)'],
     ['Tấm Formex 3 mm (3 chi tiết thùng cao 36 bóng)', '1 tấm', 'Sàn dốc 158×167, vách sau 158×187, vách chắn trên trước 158×122'],
-    ['Chi tiết in 3D (PLA + PETG)', '8 món', '4 giá motor, 1 dốc trượt mũi 7 mm, 1 roller, 1 giá SG90 (PLA) + 1 cửa (PETG)'],
-    ['Motor giảm tốc DC TT vàng 1:48 (ưu tiên nhông kim loại)', '4 cái', 'Bắt dưới sàn — gầm thoáng 18 mm'],
+    ['Motor giảm tốc DC TT vàng 1:48 (ưu tiên nhông kim loại)', '4 cái', 'Bắt dưới sàn — gầm thoáng 18 mm (kèm 4 ngàm nhôm/nhựa TT mua sẵn ~5k/cái nếu không in 3D)'],
     ['Bánh Mecanum Ø60 mm (lỗ trục TT)', '2 loại A + 2 loại B', 'Lắp hình chữ X nhìn từ trên xuống để chạy ngang'],
     ['Servo MG996R quay 360° + Servo SG90', '1 + 1 cái', 'MG996R quay roller trên (Z=95 mm); SG90 đóng/mở cửa giữ bóng'],
     ['Mạch ThingBot Mèo (ESP32-C3) + Tay PS2 & Receiver', '1 bộ', 'Đặt gọn khoang sau vách ngăn'],
     ['2–4 viên pin 18650 (xả ≥ 10A) + Đế nối tiếp + Công tắc + Sạc', '1 bộ', '7,4 V (≤ 9 V chuẩn Luật V4)'],
     ['Trục thép Ø4×175 mm + Dây thun + Vít M3 + Long đền + Keo 502/nến', '1 bộ', 'Lắp trục roller, lót long đền Formex & cố định khung'],
+    ['[Tuỳ chọn — Optional] Chi tiết In 3D (PLA + PETG)', 'Tuỳ chọn', 'Không có máy in 3D: thay 4 giá motor bằng ngàm TT bán sẵn; cắt dốc trượt & cửa bằng Formex 3 mm; làm roller từ ống PVC Ø27 mm'],
   ];
   const savedBom = JSON.parse(localStorage.getItem('fanroc-bom-v3') || '{}');
   const bomBody = document.getElementById('bomBody');
@@ -563,8 +564,13 @@ footer{font-size:13.5px;color:var(--mute);border-top:1px solid var(--line)}
     cb.closest('tr').classList.toggle('done', cb.checked);
   });
   document.getElementById('copyBomBtn').addEventListener('click', async e => {
-    const txt = 'DANH SÁCH VẬT TƯ ROBOT BASE FANROC 2026-2027 (THÙNG CAO 36 BÓNG)\n' +
-      bomItems.map((it, i) => `${i+1}. ${it[0]} — SL: ${it[1]} (${it[2]})`).join('\n');
+    const req = bomItems.filter(it => !it[0].includes('Tuỳ chọn'));
+    const opt = bomItems.filter(it => it[0].includes('Tuỳ chọn'));
+    const txt = 'DANH SÁCH VẬT TƯ ROBOT BASE FANROC 2026-2027 (THÙNG CAO 36 BÓNG)\n\n' +
+      '=== I. PHẦN BẮT BUỘC (MUA SẴN) ===\n' +
+      req.map((it, i) => `${i+1}. ${it[0]} — SL: ${it[1]} (${it[2]})`).join('\n') +
+      '\n\n=== II. PHẦN IN 3D — TUỲ CHỌN (OPTIONAL) ===\n' +
+      opt.map((it, i) => `${i+1}. ${it[0]} — ${it[2]}`).join('\n');
     try { await navigator.clipboard.writeText(txt); e.currentTarget.textContent = '✅ Đã copy danh sách!'; setTimeout(() => e.currentTarget.textContent = '📋 Copy danh sách gửi trường', 2200); }
     catch { alert(txt); }
   });
